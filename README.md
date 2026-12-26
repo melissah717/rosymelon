@@ -77,7 +77,9 @@ Leave out `count` to get all of them.
 | To change | Open |
 | --- | --- |
 | Name, address, Sanity project | `site.config.mjs` |
-| Fonts, colours, spacing | `src/styles/global.css` |
+| Fonts, colors, spacing | `src/styles/global.css` |
+| The melon | `public/melon.webp` and `public/melon-small.webp`, made from `art/melon-original.png` |
+| A section's color | `tone` at the top of its page: `flesh`, `rose` or `stem` |
 | Home page | `src/pages/index.astro`, `src/components/Route.astro` |
 | Section pages | `src/pages/stories.astro`, `restaurants.astro`, `pictures.astro`, `socials.astro` |
 | Menu | `src/layouts/Page.astro` |

@@ -9,9 +9,11 @@ interface Props {
   description?: string;
   image?: Photo;
   article?: { date: string };
+  /** The color of the band at the top. */
+  tone?: 'flesh' | 'rose' | 'stem';
 }
 
-const { title, description = site.description, image, article } = Astro.props;
+const { title, description = site.description, image, article, tone = 'flesh' } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = image && !isSample ? image.src : undefined;
@@ -45,7 +47,9 @@ const jsonLd = article && {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content={{ flesh: '#fcddb5', rose: '#f47272', stem: '#c9c36c' }[tone]} />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
     <meta property="og:title" content={title ?? site.name} />
     <meta property="og:description" content={description} />
@@ -64,10 +68,11 @@ const jsonLd = article && {
       )
     }
   </head>
-  <body>
+  <body data-tone={tone}>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
+    <header class="field">
       <a class="name" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+        <img src="/melon-small.webp" alt="" width="85" height="96" />
         {site.name}
       </a>
       <nav aria-label="Main">
@@ -110,14 +115,33 @@ const jsonLd = article && {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 0.75rem 2rem;
     padding: 1.5rem var(--edge);
   }
+  footer .links a {
+    text-underline-offset: 0.25em;
+  }
   .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
     font: 800 1.5rem/1 var(--display);
     letter-spacing: -0.03em;
     text-decoration: none;
+  }
+  .name img {
+    width: auto;
+    height: 2.5rem;
+    transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .name:hover img {
+    rotate: 18deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .name img {
+      transition: none;
+    }
   }
   nav,
   .links {

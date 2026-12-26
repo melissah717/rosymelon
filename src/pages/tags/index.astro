@@ -5,9 +5,9 @@ import { getContent, tagsInUse } from '../../lib/content';
 const tags = tagsInUse(await getContent());
 ---
 
-<Page title="Tags" description="Everything, by subject.">
-  <h1 class="title">Tags</h1>
-  <ul class="inset">
+<Page tone="flesh" title="Tags" description="Everything, by subject.">
+  <div class="field"><h1 class="title">Tags</h1></div>
+  <ul class="inset after-field">
     {
       tags.map(({ name, slug, count }) => (
         <li>

@@ -7,7 +7,7 @@ const { posts } = await getContent();
 const any = latest(posts, { section: 'story', count: 1 }).length > 0;
 ---
 
-<Page title="Stories" description="Every story, newest first.">
-  <h1 class="title">Stories</h1>
-  <div class="inset">{any ? <Latest section="story" /> : <p>The first story is on its way.</p>}</div>
+<Page tone="rose" title="Stories" description="Every story, newest first.">
+  <div class="field"><h1 class="title">Stories</h1></div>
+  <div class="inset after-field">{any ? <Latest section="story" /> : <p>The first story is on its way.</p>}</div>
 </Page>

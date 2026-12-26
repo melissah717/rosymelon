@@ -15,7 +15,8 @@ const [newestSet] = content.pictures;
 
 <Page>
   <h1 class="hidden">{site.name}: {site.description}</h1>
-  <section class="route inset" aria-label="Places">
+  <section class="route inset field" aria-label="Places">
+    <img class="melon" src="/melon.webp" alt="" width="783" height="883" fetchpriority="high" />
     {places.length > 0 ? <Route places={places} /> : <p>The first post is on its way.</p>}
   </section>
   {newest && <section class="inset"><Entry post={newest} lead /></section>}
@@ -36,7 +37,46 @@ const [newestSet] = content.pictures;
 
 <style>
   .route {
-    padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3.5rem, 8vw, 7rem);
+    overflow-x: clip;
+    display: flow-root;
+    padding-block: clamp(1.5rem, 3vw, 3rem) clamp(2.5rem, 5vw, 4.5rem);
+    margin-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+  /* The names run around the melon's curve, then under it as the list grows. */
+  .melon {
+    float: right;
+    /* In front of the band's torn edge, which it hangs over. */
+    position: relative;
+    z-index: 1;
+    width: 33vw;
+    margin: 0 0 -8vw 2vw;
+    shape-outside: circle(47% at 50% 57%);
+    shape-margin: 1.5vw;
+    animation: roll 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+  @keyframes roll {
+    from {
+      transform: translateX(45vw) rotate(200deg);
+    }
+  }
+  @media (max-width: 40rem) {
+    .route {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .melon {
+      float: none;
+      width: 58vw;
+      margin: 0.5rem -0.5rem -4.5rem auto;
+    }
+    .route {
+      margin-bottom: 6rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .melon {
+      animation: none;
+    }
   }
   .spaced {
     margin-top: clamp(4rem, 9vw, 8rem);

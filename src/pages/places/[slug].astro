@@ -26,11 +26,11 @@ const where = [place.name, place.country].filter(Boolean).join(', ');
 ---
 
 <Page title={where} description={`Everything I've written about ${where}.`}>
-  <header>
+  <header class="field">
     <h1>{place.name}</h1>
     {place.country && <p>{place.country}</p>}
   </header>
-  <div class="inset">
+  <div class="inset after-field">
     <Latest place={place.slug} />
     {sets.length > 0 && <div class:list={{ after: hasPosts }}><PictureSets sets={sets} /></div>}
   </div>

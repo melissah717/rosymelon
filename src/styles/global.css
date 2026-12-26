@@ -8,6 +8,13 @@
   --paper: #fff;
   --ink: #000;
   --quiet: #595959;
+
+  /* Taken from the melon. */
+  --rose: #f47272;
+  --flesh: #fcddb5;
+  --stem: #c9c36c;
+  --rind: #4a2212;
+
   --display: 'Besley', 'Clarendon', 'Rockwell', serif;
   --text: 'Literata Variable', 'Georgia', serif;
   --edge: clamp(1.25rem, 4vw, 4rem);
@@ -53,22 +60,23 @@ img {
 
 a {
   color: inherit;
-  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rose);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.18em;
 }
 
 a:hover {
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: 4px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--rind);
   outline-offset: 4px;
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--flesh);
+  color: var(--ink);
 }
 
 .title {
@@ -78,6 +86,7 @@ a:hover {
 }
 
 .name-big {
+  color: var(--rind);
   font-family: var(--display);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -87,9 +96,61 @@ a:hover {
   padding-inline: var(--edge);
 }
 
+/* A band of felt across the top of each page. Its color says which section you are in. */
+[data-tone='flesh'] {
+  --field: var(--flesh);
+}
+[data-tone='rose'] {
+  --field: var(--rose);
+}
+[data-tone='stem'] {
+  --field: var(--stem);
+}
+
+.field {
+  position: relative;
+  z-index: 1;
+  background: url('/felt.png') 0 0 / 200px var(--field);
+  color: var(--rind);
+}
+.field .quiet {
+  color: inherit;
+}
+.field a {
+  text-decoration-color: currentColor;
+}
+/* Overlaps the menu's half of the band by a pixel so no seam shows. */
+main > .field,
+main > article > .field {
+  margin-top: -1px;
+}
+main > .field::after,
+main > article > .field::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 14px;
+  background: inherit;
+  mask: url('/edge.svg') 0 0 / 1200px 14px repeat-x;
+}
+
+/* A line drawn with the same crayon as the melon's outline. */
+.crayon::before {
+  content: '';
+  display: block;
+  height: 7px;
+  background: var(--rind);
+  mask: url('/crayon.svg') 0 0 / 900px 7px repeat-x;
+}
+
+.after-field {
+  padding-top: clamp(3.5rem, 7vw, 6rem);
+}
+
 h1,
 h2,
 h3 {
+  color: var(--rind);
   font-family: var(--display);
   font-weight: 800;
   line-height: 1.08;
@@ -110,11 +171,11 @@ h3 {
   white-space: nowrap;
 }
 
-/* The biggest names on the site go from solid to outlined when pointed at.
-   Painting white over the stroke keeps only the outer edge of each letter. */
+/* The biggest names on the site go from solid to melon when pointed at: pink with a brown outline.
+   Painting the fill over the stroke keeps only the outer edge of each letter. */
 a:is(:hover, :focus-visible) .name-big {
-  color: var(--paper);
-  -webkit-text-stroke: max(0.035em, 2.5px) var(--ink);
+  color: var(--rose);
+  -webkit-text-stroke: max(0.05em, 3px) var(--rind);
   paint-order: stroke fill;
 }
 

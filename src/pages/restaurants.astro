@@ -6,14 +6,14 @@ const { posts } = await getContent();
 const reviews = latest(posts, { section: 'restaurant' });
 ---
 
-<Page title="Restaurants" description="Where I ate, and whether I'd go back.">
-  <h1 class="title">Restaurants</h1>
-  <div class="inset">
+<Page tone="stem" title="Restaurants" description="Where I ate, and whether I'd go back.">
+  <div class="field"><h1 class="title">Restaurants</h1></div>
+  <div class="inset after-field">
     {reviews.length === 0 && <p>The first review is on its way.</p>}
     <ul>
       {
         reviews.map((post) => (
-          <li>
+          <li class="crayon">
             <h2><a href={`/${post.slug}/`}>{post.title}</a></h2>
             <p>
               {post.place.name}
@@ -35,8 +35,11 @@ const reviews = latest(posts, { section: 'restaurant' });
   li {
     display: grid;
     gap: 0.25rem var(--gap);
-    padding-block: 1.25rem;
-    border-top: 1px solid var(--ink);
+    padding-bottom: 1.25rem;
+  }
+  li::before {
+    grid-column: 1 / -1;
+    margin-bottom: 0.75rem;
   }
   h2 {
     font-size: clamp(1.625rem, 2.6vw, 2.25rem);

@@ -34,9 +34,9 @@ const facts = [
 const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
 ---
 
-<Page title={post.title} description={post.summary} image={post.cover} article={{ date: post.date }}>
+<Page tone={review ? 'stem' : 'rose'} title={post.title} description={post.summary} image={post.cover} article={{ date: post.date }}>
   <article>
-    <header>
+    <header class="field">
       <h1>{post.title}</h1>
       <div>
         <p>{post.summary}</p>

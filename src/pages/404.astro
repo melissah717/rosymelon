@@ -3,9 +3,10 @@ import Page from '../layouts/Page.astro';
 ---
 
 <Page title="Page not found">
-  <div>
+  <div class="field">
     <h1>Wrong turn</h1>
     <p>There’s no page at this address. <a href="/">See everywhere I’ve been</a> instead.</p>
+    <img src="/melon.webp" alt="" width="783" height="883" />
   </div>
 </Page>
 
@@ -17,5 +18,10 @@ import Page from '../layouts/Page.astro';
     font-size: clamp(2.5rem, 7vw, 6.5rem);
     letter-spacing: -0.025em;
     margin-bottom: 1.5rem;
+  }
+  img {
+    width: min(20rem, 60vw);
+    margin-top: 3rem;
+    rotate: 160deg;
   }
 </style>
