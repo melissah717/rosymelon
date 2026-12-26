@@ -27,12 +27,6 @@ const words = (p: Post) =>
         <span class="hidden">Search posts</span>
         <input type="search" placeholder="Search by place, tag or title" autocomplete="off" />
       </label>
-      <fieldset>
-        <legend class="hidden">Section</legend>
-        <label><input type="radio" name="section" value="" checked /><span>Everything</span></label>
-        <label><input type="radio" name="section" value="story" /><span>Blog</span></label>
-        <label><input type="radio" name="section" value="restaurant" /><span>Restaurants</span></label>
-      </fieldset>
       <p class="quiet" role="status"></p>
     </form>
     {
@@ -41,7 +35,7 @@ const words = (p: Post) =>
           <h2>{year}</h2>
           <ul>
             {list.map((post) => (
-              <li data-section={post.section} data-words={words(post)}>
+              <li data-words={words(post)}>
                 <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
                 <p class="small">{kind(post)}, {post.place.name}</p>
                 <p class="quiet">{month(post.date)}</p>

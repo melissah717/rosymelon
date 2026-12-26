@@ -2,7 +2,7 @@ import { createClient } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { site } from '../../site.config.mjs';
 import { sample } from './sample';
-import type { Body, Content, Photo, PictureSet, Place, Post, Section, Tag } from './types';
+import type { Body, Content, Photo, PictureSet, Place, Post, Tag } from './types';
 
 const { projectId, dataset } = site.sanity;
 
@@ -60,7 +60,7 @@ async function load(): Promise<Content> {
   const raw = await client.fetch<{ posts: any[]; pictures: any[]; accounts: any[] | null; links: any[] | null; about: any }>(`{
     "posts": *[_type == "post" && defined(slug.current) && defined(place->slug.current)]
       | order(date desc) {
-        "section": coalesce(section, "story"), title, "slug": slug.current, date, summary, sponsor,
+        title, "slug": slug.current, date, summary, sponsor,
         restaurant, rating, featured, category, updated, seo, ${TAGS},
         place->{ ${PLACE} }, cover{ ${PHOTO} }, ${BODY}
       },
@@ -98,19 +98,19 @@ export const getContent = () => (import.meta.env.DEV ? load() : (content ??= loa
 
 interface Filter {
   count?: number;
-  section?: Section;
+  category?: string;
   tag?: string;
   place?: string;
   /** How many of the newest to leave out, for when they are already on the page. */
   skip?: number;
 }
 
-/** The newest posts, optionally from one section, tag or place. Leave out `count` to get them all. */
-export function latest(posts: Post[], { count = Infinity, section, tag, place, skip = 0 }: Filter = {}) {
+/** The newest posts, optionally from one category, tag or place. Leave out `count` to get them all. */
+export function latest(posts: Post[], { count = Infinity, category, tag, place, skip = 0 }: Filter = {}) {
   return posts
     .filter(
       (p) =>
-        (!section || p.section === section) &&
+        (!category || p.category === category) &&
         (!tag || p.tags.some((t) => t.slug === tag)) &&
         (!place || p.place.slug === place),
     )
@@ -128,10 +128,8 @@ export function related(posts: Post[], post: Post, count: number) {
     .slice(0, count);
 }
 
-export const sectionNames: Record<Section, string> = { story: 'Blog', restaurant: 'Restaurant' };
-
-/** The small label over a headline: the post's category, or else its section. */
-export const kind = (post: Post) => post.category ?? sectionNames[post.section];
+/** The small label over a headline: the post's category, if it has one. */
+export const kind = (post: Post) => post.category ?? 'Blog';
 
 export function readingTime(body: Body) {
   const words = body

@@ -24,8 +24,6 @@ export interface Tag {
   slug: string;
 }
 
-export type Section = 'story' | 'restaurant';
-
 export interface Restaurant {
   verdict?: 'again' | 'once' | 'skip';
   cuisine?: string;
@@ -37,7 +35,6 @@ export interface Restaurant {
 }
 
 export interface Post {
-  section: Section;
   title: string;
   slug: string;
   date: string;

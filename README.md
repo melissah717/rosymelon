@@ -49,7 +49,7 @@ A published post is live once the build finishes.
 
 ## Writing
 
-- **Blog posts** and **Restaurant reviews** are both posts, and both show under Blog. A review adds what to order, the price and the address.
+- **Blog posts** are the one kind of post. For a post about a restaurant, open "Restaurant details" in the Details tab to add what to order, the price and the address.
 - **Ratings** are out of 5. Pick one in the Details tab of any post that rates something.
 - A post has three tabs in the studio: **Writing**, **Details** (category, place, date, tags, rating, featured, sponsor) and **Search and sharing**.
 - **Links** is one page for your accounts and for things you recommend. Fill in "Links page" in the studio.
@@ -76,7 +76,7 @@ Every post is also in the searchable Archive. To list posts anywhere else, put t
 
 ```astro
 <Latest count={3} />
-<Latest count={6} section="restaurant" />
+<Latest count={6} category="Food and drink" />
 <Latest count={4} tag="food" />
 <Latest place="lisbon" />
 <Latest count={5} look="rows" />

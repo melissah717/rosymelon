@@ -21,22 +21,12 @@ export default defineConfig({
           .items([
             S.listItem()
               .title('Blog posts')
-              .id('stories')
+              .id('posts')
               .child(
                 S.documentList()
                   .title('Blog posts')
                   .schemaType('post')
-                  .filter('_type == "post" && section != "restaurant"')
-                  .defaultOrdering([{ field: 'date', direction: 'desc' }]),
-              ),
-            S.listItem()
-              .title('Restaurant reviews')
-              .id('restaurants')
-              .child(
-                S.documentList()
-                  .title('Restaurant reviews')
-                  .schemaType('post')
-                  .filter('_type == "post" && section == "restaurant"')
+                  .filter('_type == "post"')
                   .defaultOrdering([{ field: 'date', direction: 'desc' }]),
               ),
             S.documentTypeListItem('pictures').title('Photos'),

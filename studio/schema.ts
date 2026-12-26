@@ -141,34 +141,17 @@ const post = defineType({
   ],
   fields: [
     defineField({
-      name: 'section',
-      group: 'writing',
-      title: 'Section',
-      type: 'string',
-      options: {
-        list: [
-          { title: 'Blog post', value: 'story' },
-          { title: 'Restaurant review', value: 'restaurant' },
-        ],
-        layout: 'radio',
-        direction: 'horizontal',
-      },
-      initialValue: 'story',
-      validation: (r) => r.required(),
-    }),
-    defineField({
       name: 'category',
       title: 'Category',
       type: 'string',
       group: 'details',
-      description: 'Shown in small capitals over the headline. Leave empty and it says Blog or Restaurant.',
+      description: 'Shown in small capitals over the headline. Leave empty and it says Blog.',
       options: { list: ['Travel', 'Lifestyle', 'Food and drink', 'Style', 'Guides'] },
     }),
     defineField({
       name: 'title',
       group: 'writing',
       type: 'string',
-      description: 'For a review, the name of the restaurant.',
       validation: (r) => r.required(),
     }),
     defineField({
@@ -227,7 +210,7 @@ const post = defineType({
       group: 'details',
       title: 'Rating, out of 5',
       type: 'number',
-      description: 'For reviews. Leave empty on posts that are not rating anything.',
+      description: 'Leave empty on posts that are not rating anything.',
       options: { list: [1, 2, 3, 4, 5], layout: 'radio', direction: 'horizontal' },
       validation: (r) => r.integer().min(1).max(5),
     }),
@@ -241,10 +224,11 @@ const post = defineType({
     }),
     defineField({
       name: 'restaurant',
-      title: 'The restaurant',
+      title: 'Restaurant details',
+      description: 'Only for a post about one restaurant. Whatever you fill in shows as a short table under the main photo.',
       type: 'object',
       group: 'details',
-      hidden: ({ document }) => document?.section !== 'restaurant',
+      options: { collapsible: true, collapsed: true },
       fields: [
         defineField({
           name: 'verdict',

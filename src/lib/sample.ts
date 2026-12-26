@@ -66,7 +66,7 @@ const review = (
   restaurant: Post['restaurant'],
   cover?: Photo,
 ): Post => ({
-  section: 'restaurant',
+  category: 'Food and drink',
   title,
   slug,
   date,
@@ -86,7 +86,6 @@ const story = (
   tags: Post['tags'],
   cover: Photo,
 ): Post => ({
-  section: 'story',
   title,
   slug,
   date,
@@ -149,7 +148,6 @@ const ratings: Record<string, number> = {
 export const sample: Content = {
   posts: (<Post[]>[
     {
-      section: 'story',
       title: 'An island you can walk across before lunch',
       slug: 'sample-island',
       tags: [islands, onFoot],
@@ -160,7 +158,6 @@ export const sample: Content = {
       body: longBody,
     },
     {
-      section: 'story',
       title: 'What I ate in the order I ate it',
       slug: 'sample-food',
       tags: [food, onTheCheap],
@@ -171,7 +168,6 @@ export const sample: Content = {
       body: longBody,
     },
     {
-      section: 'story',
       title: 'Uphill in the wrong shoes',
       slug: 'sample-hills',
       tags: [onFoot],
@@ -210,7 +206,7 @@ export const sample: Content = {
       ...p,
       rating: ratings[p.slug],
       featured: p.slug === 'sample-island',
-      category: p.section === 'story' ? ['Travel', 'Lifestyle', 'Guides'][i % 3] : undefined,
+      category: p.category ?? ['Travel', 'Lifestyle', 'Guides'][i % 3],
     }))
     .sort((a, b) => b.date.localeCompare(a.date)),
   pictures: [

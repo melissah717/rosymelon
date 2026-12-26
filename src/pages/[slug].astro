@@ -17,8 +17,6 @@ export async function getStaticPaths() {
 }
 
 const { post, more } = Astro.props as { post: Post; more: Post[] };
-const review = post.section === 'restaurant';
-
 const { verdict, cuisine, order, price, address, map, website } = post.restaurant ?? {};
 const facts = [
   { label: 'Verdict', value: verdict && verdicts[verdict] },
@@ -41,7 +39,7 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
   <article>
     <header class="inset">
       <p class="label">
-        <a href={review ? '/restaurants/' : '/blog/'}>{kind(post)}</a>
+        <a href="/blog/">{kind(post)}</a>
         <a href={`/places/${post.place.slug}/`}>{where}</a>
       </p>
       <h1>{post.title}</h1>
@@ -58,7 +56,7 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
         </figure>
       )
     }
-    {review && facts.length > 0 && <div class="review inset"><Facts node={{ rows: facts }} /></div>}
+    {facts.length > 0 && <div class="review inset"><Facts node={{ rows: facts }} /></div>}
     <div class="body"><Prose body={post.body} /></div>
     {
       post.tags.length > 0 && (

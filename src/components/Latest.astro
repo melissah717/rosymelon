@@ -1,17 +1,16 @@
 ---
 // The newest posts, anywhere you want them:
 //   <Latest count={3} />
-//   <Latest count={6} section="restaurant" />
+//   <Latest count={6} category="Food and drink" />
 //   <Latest tag="food" />                      every post with that tag
 //   <Latest count={5} look="rows" />           a narrow list with thumbnails
 import Cards from './Cards.astro';
 import Rows from './Rows.astro';
 import { getContent, latest } from '../lib/content';
-import type { Section } from '../lib/types';
 
 interface Props {
   count?: number;
-  section?: Section;
+  category?: string;
   tag?: string;
   place?: string;
   skip?: number;
