@@ -1,0 +1,20 @@
+---
+import Page from '../../layouts/Page.astro';
+import Route from '../../components/Route.astro';
+import { getContent, placesVisited } from '../../lib/content';
+
+const places = placesVisited(await getContent());
+---
+
+<Page title="Places" description="Everywhere I've written about, in order.">
+  <h1 class="hidden">Places</h1>
+  <div class="inset">
+    {places.length > 0 ? <Route places={places} /> : <p>The first place is on its way.</p>}
+  </div>
+</Page>
+
+<style>
+  div {
+    padding-top: clamp(1.75rem, 3.5vw, 3.5rem);
+  }
+</style>

@@ -19,5 +19,6 @@ const { photo, sizes, first = false } = Astro.props;
   alt={photo.alt}
   loading={first ? 'eager' : 'lazy'}
   fetchpriority={first ? 'high' : undefined}
+  style={photo.focus && `object-position: ${photo.focus}`}
   decoding="async"
 />

@@ -9,21 +9,24 @@ interface Props {
   description?: string;
   image?: Photo;
   article?: { date: string };
-  /** The color of the band at the top. */
-  tone?: 'flesh' | 'rose' | 'stem';
 }
 
-const { title, description = site.description, image, article, tone = 'flesh' } = Astro.props;
+const { title, description = site.description, image, article } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = image && !isSample ? image.src : undefined;
 
 const { accounts } = await getContent();
 
+// The home page carries the name in its hero, so the bar leaves it out there.
+const home = Astro.url.pathname === '/';
+
 const sections = [
   { name: 'Stories', href: '/stories/' },
   { name: 'Restaurants', href: '/restaurants/' },
   { name: 'Pictures', href: '/pictures/' },
+  { name: 'Places', href: '/places/' },
+  { name: 'Archive', href: '/archive/' },
   { name: 'Socials', href: '/socials/' },
   { name: 'About', href: '/about/' },
 ];
@@ -49,7 +52,6 @@ const jsonLd = article && {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content={{ flesh: '#fcddb5', rose: '#f47272', stem: '#c9c36c' }[tone]} />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
     <meta property="og:title" content={title ?? site.name} />
     <meta property="og:description" content={description} />
@@ -68,13 +70,10 @@ const jsonLd = article && {
       )
     }
   </head>
-  <body data-tone={tone}>
+  <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="field">
-      <a class="name" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
-        <img src="/melon-small.webp" alt="" width="85" height="96" />
-        {site.name}
-      </a>
+    <header>
+      {!home && <a class="name" href="/">{site.name}</a>}
       <nav aria-label="Main">
         {
           sections.map(({ name, href }) => (
@@ -84,6 +83,14 @@ const jsonLd = article && {
           ))
         }
       </nav>
+      <script is:inline>
+        // On a phone, bring the section you are in into view.
+        {
+          const nav = document.querySelector('header nav');
+          const here = nav.querySelector('[aria-current]');
+          if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 24;
+        }
+      </script>
     </header>
     <main id="main"><slot /></main>
     <footer>
@@ -105,72 +112,63 @@ const jsonLd = article && {
     background: var(--ink);
     color: var(--paper);
     padding: 0.5rem 1rem;
-    z-index: 1;
+    z-index: 3;
   }
   .skip:focus {
-    top: 1rem;
+    top: 0.5rem;
   }
-  header,
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0 2rem;
+    padding-inline: var(--edge);
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+  }
+  .name {
+    font: 400 1.5rem/1 var(--display);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  /* On a phone the sections scroll sideways, like a news site's. */
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: calc(var(--edge) * -1);
+    padding-right: var(--edge);
+    font: 500 0.9375rem/1 var(--plain);
+  }
+  nav a {
+    padding-block: 1.125rem;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    border-color: var(--ink);
+  }
+  nav a:focus-visible {
+    outline-offset: -3px;
+  }
   footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
     gap: 0.75rem 2rem;
-    padding: 1.5rem var(--edge);
+    margin: var(--block) var(--edge) 0;
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid var(--ink);
+    font: 400 0.9375rem/1.45 var(--plain);
   }
-  footer .links a {
-    text-underline-offset: 0.25em;
-  }
-  .name {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font: 800 1.5rem/1 var(--display);
-    letter-spacing: -0.03em;
-    text-decoration: none;
-  }
-  .name img {
-    width: auto;
-    height: 2.5rem;
-    transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
-  .name:hover img {
-    rotate: 18deg;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .name img {
-      transition: none;
-    }
-  }
-  nav,
   .links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.25rem;
-  }
-  nav,
-  footer {
-    font-size: 1rem;
-  }
-  @media (max-width: 30rem) {
-    nav {
-      width: 100%;
-      justify-content: space-between;
-      column-gap: 0.5rem;
-      font-size: 0.9375rem;
-    }
-  }
-  nav a {
-    text-decoration: none;
-  }
-  nav a:hover,
-  nav a[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-  }
-  footer {
-    margin-top: clamp(5rem, 12vw, 10rem);
-    padding-block: 2rem;
   }
 </style>

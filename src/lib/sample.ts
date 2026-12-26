@@ -78,6 +78,27 @@ const review = (
   body: reviewBody,
 });
 
+const story = (
+  title: string,
+  slug: string,
+  date: string,
+  where: Place,
+  tags: Post['tags'],
+  cover: Photo,
+): Post => ({
+  section: 'story',
+  title,
+  slug,
+  date,
+  summary: 'A sample story. The opening line goes here and tells a reader why to keep going.',
+  place: where,
+  tags,
+  cover,
+  body: longBody,
+});
+
+const [hobart, tbilisi] = [place('Hobart', 'Australia'), place('Tbilisi', 'Georgia')];
+
 const longBody: Body = [
   text(
     'This is a sample post, here so you can judge how a page reads before you have written one. Start yours in the middle of something: the ferry pulling out, the wrong bus, the first thing you ate standing up. Readers will forgive a missing itinerary long before they forgive a slow first paragraph.',
@@ -163,11 +184,19 @@ export const sample: Content = {
       verdict: 'once',
       order: 'Two things are fine too.',
       price: 'What you paid, roughly',
-    }),
+    }, art('ridges', 1800, 1100)),
     review('Name of a third', 'sample-review-three', '2027-03-08', lisbon, {
       verdict: 'skip',
       price: 'More than it was worth',
-    }),
+    }, art('contour', 1000, 1250)),
+    story('Two trains and a ferry', 'sample-trains', '2027-06-28', naoshima, [islands], art('sea', 1600, 1000)),
+    story('A morning at the market', 'sample-market', '2027-05-14', oaxaca, [food], art('stairs', 1400, 1000)),
+    story('What to pack for four seasons in one day', 'sample-packing', '2027-02-19', hobart, [onFoot], art('contour', 1000, 1250)),
+    story('The long way up the mountain', 'sample-mountain', '2027-02-11', hobart, [onFoot], art('ridges', 1800, 1100)),
+    story('Learning to order without a menu', 'sample-menu', '2027-01-24', tbilisi, [food, onTheCheap], art('dunes', 1000, 1250)),
+    story('First night, no plan', 'sample-first-night', '2027-01-16', tbilisi, [onTheCheap], art('stairs', 1400, 1000)),
+    review('Name of a fourth', 'sample-review-four', '2027-02-15', hobart, { verdict: 'again', price: 'What you paid, roughly' }, art('sea', 1600, 1000)),
+    review('Name of a fifth', 'sample-review-five', '2027-01-20', tbilisi, { verdict: 'again', price: 'What you paid, roughly' }, art('dunes', 1000, 1250)),
   ]).sort((a, b) => b.date.localeCompare(a.date)),
   pictures: [
     {

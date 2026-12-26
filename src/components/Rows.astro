@@ -1,0 +1,23 @@
+---
+import Entry from './Entry.astro';
+import type { Post } from '../lib/types';
+
+const { posts } = Astro.props as { posts: Post[] };
+---
+
+<ul>{posts.map((post) => <li><Entry post={post} look="row" /></li>)}</ul>
+
+<style>
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+</style>

@@ -1,87 +1,131 @@
 ---
 import Page from '../layouts/Page.astro';
-import Route from '../components/Route.astro';
 import Entry from '../components/Entry.astro';
-import Latest from '../components/Latest.astro';
-import PictureSets from '../components/PictureSets.astro';
-import { getContent, placesVisited } from '../lib/content';
+import Rows from '../components/Rows.astro';
+import Cards from '../components/Cards.astro';
+import Reviews from '../components/Reviews.astro';
+import Gallery from '../components/Gallery.astro';
+import { getContent, latest } from '../lib/content';
 import { site } from '../../site.config.mjs';
 
-const content = await getContent();
-const places = placesVisited(content);
-const [newest] = content.posts;
-const [newestSet] = content.pictures;
+const { posts, pictures } = await getContent();
+
+// Nothing appears twice: each part of the page takes from what the part above left over.
+const [lead, ...beside] = latest(posts, { count: site.latestOnHome });
+const rest = latest(posts, { skip: site.latestOnHome });
+const stories = latest(rest, { section: 'story', count: 3 });
+const reviews = latest(rest, { section: 'restaurant', count: 5 });
+const [set] = pictures;
 ---
 
 <Page>
-  <h1 class="hidden">{site.name}: {site.description}</h1>
-  <section class="route inset field" aria-label="Places">
-    <img class="melon" src="/melon.webp" alt="" width="783" height="883" fetchpriority="high" />
-    {places.length > 0 ? <Route places={places} /> : <p>The first post is on its way.</p>}
+  <section class="hero inset">
+    <div>
+      <h1>{site.name}</h1>
+      <p>{site.tagline}</p>
+    </div>
+    <img src="/melon.webp" alt="" width="783" height="883" />
   </section>
-  {newest && <section class="inset"><Entry post={newest} lead /></section>}
+
+  {!lead && <p class="inset">The first post is on its way.</p>}
   {
-    content.posts.length > 1 && (
-      <section class="inset spaced"><Latest count={site.latestOnHome - 1} skip={1} /></section>
+    lead && (
+      <section class="top inset">
+        <Entry post={lead} look="lead" />
+        {beside.length > 0 && (
+          <div class="beside">
+            <div class="heading">
+              <h2>Latest</h2>
+              <a href="/archive/">All posts</a>
+            </div>
+            <Rows posts={beside} />
+          </div>
+        )}
+      </section>
     )
   }
   {
-    newestSet && (
-      <section class="inset spaced">
-        <PictureSets sets={[{ ...newestSet, photos: newestSet.photos.slice(0, 4) }]} />
-        <p><a href="/pictures/">All pictures</a></p>
+    stories.length > 0 && (
+      <section class="block inset">
+        <div class="heading">
+          <h2>More stories</h2>
+          <a href="/stories/">All stories</a>
+        </div>
+        <Cards posts={stories} />
+      </section>
+    )
+  }
+  {
+    set && (
+      <section class="block inset">
+        <div class="heading">
+          <h2>Pictures from {set.place.name}</h2>
+          <a href="/pictures/">All pictures</a>
+        </div>
+        <Gallery photos={set.photos.slice(0, 2)} />
+      </section>
+    )
+  }
+  {
+    reviews.length > 0 && (
+      <section class="block inset">
+        <div class="heading">
+          <h2>Restaurants</h2>
+          <a href="/restaurants/">All restaurants</a>
+        </div>
+        <Reviews posts={reviews} level="h3" />
       </section>
     )
   }
 </Page>
 
 <style>
-  .route {
-    overflow-x: clip;
-    display: flow-root;
-    padding-block: clamp(1.5rem, 3vw, 3rem) clamp(2.5rem, 5vw, 4.5rem);
-    margin-bottom: clamp(3.5rem, 7vw, 6rem);
+  .hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+    padding-block: clamp(1.5rem, 2.5vw, 2.5rem);
   }
-  /* The names run around the melon's curve, then under it as the list grows. */
-  .melon {
-    float: right;
-    /* In front of the band's torn edge, which it hangs over. */
+  .hero h1 {
+    /* Cut to the height of the capitals, so the name sits squarely against the byline. */
+    font-size: 16.4vw;
+    line-height: 0.92;
+    text-transform: uppercase;
+    margin-left: -0.02em;
+    padding-block: 0.08em 0.02em;
+  }
+  .hero p {
+    font: 500 clamp(1.0625rem, 1.7vw, 1.625rem) / 1.3 var(--plain);
+    margin-top: 0.75rem;
+  }
+  .hero img {
+    width: 15.5vw;
+    flex: none;
+  }
+  .top {
+    display: grid;
+    gap: var(--block) var(--gap);
     position: relative;
-    z-index: 1;
-    width: 33vw;
-    margin: 0 0 -8vw 2vw;
-    shape-outside: circle(47% at 50% 57%);
-    shape-margin: 1.5vw;
-    animation: roll 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    padding-top: 1.75rem;
   }
-  @keyframes roll {
-    from {
-      transform: translateX(45vw) rotate(200deg);
-    }
+  .top::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--edge) auto;
+    border-top: 1px solid var(--ink);
   }
-  @media (max-width: 40rem) {
-    .route {
-      display: flex;
-      flex-direction: column-reverse;
+  @media (min-width: 64rem) {
+    .top {
+      grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
     }
-    .melon {
-      float: none;
-      width: 58vw;
-      margin: 0.5rem -0.5rem -4.5rem auto;
+    .beside {
+      border-left: 1px solid var(--line);
+      padding-left: var(--gap);
     }
-    .route {
-      margin-bottom: 6rem;
+    .beside .heading {
+      border-top: 0;
+      padding-top: 0;
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .melon {
-      animation: none;
-    }
-  }
-  .spaced {
-    margin-top: clamp(4rem, 9vw, 8rem);
-  }
-  .spaced > p {
-    margin-top: 1.5rem;
   }
 </style>

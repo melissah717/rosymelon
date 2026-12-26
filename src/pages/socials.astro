@@ -6,9 +6,9 @@ import { site } from '../../site.config.mjs';
 const { accounts } = await getContent();
 ---
 
-<Page tone="rose" title="Socials" description={`Where else to find ${site.name}.`}>
+<Page title="Socials" description={`Where else to find ${site.name}.`}>
   <h1 class="hidden">Socials</h1>
-  <ul class="inset field">
+  <ul class="inset">
     {
       accounts.map(({ name, handle, url, note }) => (
         <li>
@@ -36,19 +36,13 @@ const { accounts } = await getContent();
   a:has(.name-big) {
     text-decoration: none;
   }
-  /* Pink on pink would vanish, so here they turn cream. */
-  a:is(:hover, :focus-visible) .name-big {
-    color: var(--flesh);
-  }
   .name-big {
-    font-size: clamp(3rem, 10.4vw, 10.5rem);
-    line-height: 1;
-    margin-left: -0.04em;
-  }
-  p {
-    margin-top: 0.75rem;
+    font-size: clamp(3.5rem, 11vw, 10.5rem);
+    line-height: 1.15;
+    
   }
   p .quiet {
     margin-left: 0.75rem;
+    font-size: 1rem;
   }
 </style>

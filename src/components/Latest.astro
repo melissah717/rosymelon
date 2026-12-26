@@ -3,7 +3,9 @@
 //   <Latest count={3} />
 //   <Latest count={6} section="restaurant" />
 //   <Latest tag="food" />                      every post with that tag
-import Entry from './Entry.astro';
+//   <Latest count={5} look="rows" />           a narrow list with thumbnails
+import Cards from './Cards.astro';
+import Rows from './Rows.astro';
 import { getContent, latest } from '../lib/content';
 import type { Section } from '../lib/types';
 
@@ -13,23 +15,13 @@ interface Props {
   tag?: string;
   place?: string;
   skip?: number;
+  look?: 'cards' | 'rows';
 }
 
+const { look = 'cards', ...filter } = Astro.props;
 const { posts } = await getContent();
-const found = latest(posts, Astro.props);
+const found = latest(posts, filter);
+const List = look === 'rows' ? Rows : Cards;
 ---
 
-{found.length > 0 && <div>{found.map((post) => <Entry post={post} />)}</div>}
-
-<style>
-  div {
-    display: grid;
-    gap: clamp(3rem, 7vw, 6rem) var(--gap);
-    align-items: start;
-  }
-  @media (min-width: 40rem) {
-    div {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-</style>
+{found.length > 0 && <List posts={found} />}

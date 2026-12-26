@@ -18,20 +18,12 @@ const { sets } = Astro.props as { sets: PictureSet[] };
 
 <style>
   section + section {
-    margin-top: clamp(4rem, 9vw, 8rem);
+    margin-top: var(--block);
   }
   h2 {
     font-size: clamp(1.625rem, 2.6vw, 2.25rem);
   }
-  h2 a {
-    text-decoration: none;
-  }
-  h2 a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 0.07em;
-  }
   p {
-    font-size: 1rem;
     margin: 0.25rem 0 1.25rem;
   }
 </style>

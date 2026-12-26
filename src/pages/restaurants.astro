@@ -1,64 +1,16 @@
 ---
 import Page from '../layouts/Page.astro';
-import { getContent, latest, monthYear, verdicts } from '../lib/content';
+import Reviews from '../components/Reviews.astro';
+import { getContent, latest } from '../lib/content';
 
 const { posts } = await getContent();
 const reviews = latest(posts, { section: 'restaurant' });
 ---
 
-<Page tone="stem" title="Restaurants" description="Where I ate, and whether I'd go back.">
-  <div class="field"><h1 class="title">Restaurants</h1></div>
-  <div class="inset after-field">
+<Page title="Restaurants" description="Where I ate, and whether I'd go back.">
+  <h1 class="title">Restaurants</h1>
+  <div class="inset">
     {reviews.length === 0 && <p>The first review is on its way.</p>}
-    <ul>
-      {
-        reviews.map((post) => (
-          <li class="crayon">
-            <h2><a href={`/${post.slug}/`}>{post.title}</a></h2>
-            <p>
-              {post.place.name}
-              <span class="quiet">{monthYear(post.date)}</span>
-            </p>
-            <p>{post.restaurant?.verdict && verdicts[post.restaurant.verdict]}</p>
-          </li>
-        ))
-      }
-    </ul>
+    <Reviews posts={reviews} />
   </div>
 </Page>
-
-<style>
-  ul {
-    list-style: none;
-    padding: 0;
-  }
-  li {
-    display: grid;
-    gap: 0.25rem var(--gap);
-    padding-bottom: 1.25rem;
-  }
-  li::before {
-    grid-column: 1 / -1;
-    margin-bottom: 0.75rem;
-  }
-  h2 {
-    font-size: clamp(1.625rem, 2.6vw, 2.25rem);
-  }
-  h2 a {
-    text-decoration: none;
-  }
-  h2 a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 0.07em;
-  }
-  .quiet {
-    display: block;
-    font-size: 1rem;
-  }
-  @media (min-width: 48rem) {
-    li {
-      grid-template-columns: 2fr 1fr 1fr;
-      align-items: baseline;
-    }
-  }
-</style>

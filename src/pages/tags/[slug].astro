@@ -20,9 +20,9 @@ export async function getStaticPaths() {
 const { tag, hasPosts, sets } = Astro.props as { tag: Tag; hasPosts: boolean; sets: PictureSet[] };
 ---
 
-<Page tone="flesh" title={tag.name} description={`Everything tagged ${tag.name}.`}>
-  <div class="field"><h1 class="title">{tag.name}</h1></div>
-  <div class="inset after-field">
+<Page title={tag.name} description={`Everything tagged ${tag.name}.`}>
+  <h1 class="title">{tag.name}</h1>
+  <div class="inset">
     <Latest tag={tag.slug} />
     {sets.length > 0 && <div class:list={{ after: hasPosts }}><PictureSets sets={sets} /></div>}
   </div>
@@ -30,6 +30,6 @@ const { tag, hasPosts, sets } = Astro.props as { tag: Tag; hasPosts: boolean; se
 
 <style>
   .after {
-    margin-top: clamp(4rem, 9vw, 8rem);
+    margin-top: var(--block);
   }
 </style>

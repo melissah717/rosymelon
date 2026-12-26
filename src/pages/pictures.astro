@@ -6,9 +6,9 @@ import { getContent } from '../lib/content';
 const { pictures } = await getContent();
 ---
 
-<Page tone="flesh" title="Pictures" description="Just the pictures." image={pictures[0]?.photos[0]}>
-  <div class="field"><h1 class="title">Pictures</h1></div>
-  <div class="inset after-field">
+<Page title="Pictures" description="Just the pictures." image={pictures[0]?.photos[0]}>
+  <h1 class="title">Pictures</h1>
+  <div class="inset">
     {pictures.length > 0 ? <PictureSets sets={pictures} /> : <p>The first pictures are on their way.</p>}
   </div>
 </Page>

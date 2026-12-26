@@ -61,13 +61,16 @@ The site never shows where you are going. Sanity's free plan has one catch: anyt
 
 ## Showing the newest posts
 
-The home page shows the newest five. Change `latestOnHome` in `site.config.mjs` for a different number. To list posts anywhere else, put this in a page:
+The top of the home page shows the newest seven: one lead story and six beside it. Change `latestOnHome` in `site.config.mjs` for a different number. Older posts flow into the sections below it, and every post is in the searchable Archive.
+
+To list posts anywhere else, put this in a page:
 
 ```astro
 <Latest count={3} />
 <Latest count={6} section="restaurant" />
 <Latest count={4} tag="food" />
 <Latest place="lisbon" />
+<Latest count={5} look="rows" />
 ```
 
 Leave out `count` to get all of them.
@@ -76,11 +79,12 @@ Leave out `count` to get all of them.
 
 | To change | Open |
 | --- | --- |
-| Name, address, Sanity project | `site.config.mjs` |
+| Name, byline, address, Sanity project | `site.config.mjs` |
 | Fonts, colors, spacing | `src/styles/global.css` |
-| The melon | `public/melon.webp` and `public/melon-small.webp`, made from `art/melon-original.png` |
-| A section's color | `tone` at the top of its page: `flesh`, `rose` or `stem` |
-| Home page | `src/pages/index.astro`, `src/components/Route.astro` |
+| The melon | `public/melon.webp`, a gray version of `art/melon-original.png` |
+| Home page | `src/pages/index.astro` |
+| How a post looks in lists | `src/components/Entry.astro` |
+| Archive and its search | `src/pages/archive.astro` |
 | Section pages | `src/pages/stories.astro`, `restaurants.astro`, `pictures.astro`, `socials.astro` |
 | Menu | `src/layouts/Page.astro` |
 | Post page | `src/pages/[slug].astro`, `src/components/Prose.astro` |

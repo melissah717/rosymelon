@@ -1,5 +1,5 @@
 ---
-// The home page's opening: every place written about so far, in order. It grows as the blog does.
+// Every place written about so far, in order. It grows as the blog does.
 import type { Place } from '../lib/types';
 
 const { places } = Astro.props as { places: Place[] };
@@ -24,8 +24,7 @@ const size = letters < 60 ? 'large' : letters < 180 ? 'medium' : 'small';
   ol {
     list-style: none;
     padding: 0;
-    line-height: 0.98;
-    margin-left: -0.04em;
+    line-height: 1.18;
   }
   .large {
     font-size: clamp(3rem, 10vw, 11rem);
@@ -35,7 +34,6 @@ const size = letters < 60 ? 'large' : letters < 180 ? 'medium' : 'small';
   }
   .small {
     font-size: clamp(1.75rem, 3.8vw, 4rem);
-    line-height: 1.05;
   }
   li {
     display: inline;

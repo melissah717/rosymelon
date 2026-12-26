@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 // Addresses the site already uses for its own pages.
-const TAKEN = ['about', 'stories', 'restaurants', 'pictures', 'socials', 'tags', 'places', 'studio', 'sample', '404'];
+const TAKEN = ['about', 'stories', 'restaurants', 'pictures', 'socials', 'tags', 'places', 'archive', 'studio', 'sample', '404'];
 
 const tagsField = defineField({
   name: 'tags',

@@ -1,0 +1,195 @@
+---
+import Page from '../layouts/Page.astro';
+import { getContent, sectionNames } from '../lib/content';
+import type { Post } from '../lib/types';
+
+const { posts } = await getContent();
+
+const years = new Map<string, Post[]>();
+for (const post of posts) {
+  const year = post.date.slice(0, 4);
+  years.set(year, [...(years.get(year) ?? []), post]);
+}
+
+const month = (date: string) =>
+  new Date(date).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+
+// What the search box looks through.
+const words = (p: Post) =>
+  [p.title, p.summary, p.place.name, p.place.country, ...p.tags.map((t) => t.name)].join(' ').toLowerCase();
+---
+
+<Page title="Archive" description="Every post, newest first.">
+  <h1 class="title">Archive</h1>
+  <post-archive class="inset">
+    <form role="search" hidden>
+      <label>
+        <span class="hidden">Search posts</span>
+        <input type="search" placeholder="Search by place, tag or title" autocomplete="off" />
+      </label>
+      <fieldset>
+        <legend class="hidden">Section</legend>
+        <label><input type="radio" name="section" value="" checked /><span>Everything</span></label>
+        <label><input type="radio" name="section" value="story" /><span>Stories</span></label>
+        <label><input type="radio" name="section" value="restaurant" /><span>Restaurants</span></label>
+      </fieldset>
+      <p class="quiet" role="status"></p>
+    </form>
+    {
+      [...years].map(([year, list]) => (
+        <section>
+          <h2>{year}</h2>
+          <ul>
+            {list.map((post) => (
+              <li data-section={post.section} data-words={words(post)}>
+                <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
+                <p class="small">{sectionNames[post.section]}, {post.place.name}</p>
+                <p class="quiet">{month(post.date)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    {posts.length === 0 && <p>The first post is on its way.</p>}
+  </post-archive>
+</Page>
+
+<script>
+  class PostArchive extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const search = form.querySelector<HTMLInputElement>('[type=search]')!;
+      const status = form.querySelector('[role=status]')!;
+      const items = [...this.querySelectorAll('li')];
+      const years = [...this.querySelectorAll('section')];
+      if (items.length === 0) return;
+
+      const update = () => {
+        const wanted = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const section = new FormData(form).get('section');
+        let count = 0;
+        for (const item of items) {
+          const { words = '', section: own } = item.dataset;
+          item.hidden = !((!section || own === section) && wanted.every((w) => words.includes(w)));
+          if (!item.hidden) count++;
+        }
+        for (const year of years) year.hidden = !year.querySelector('li:not([hidden])');
+        status.textContent =
+          count === 0 ? 'Nothing matches. Try a place or a shorter word.' : `${count} ${count === 1 ? 'post' : 'posts'}`;
+      };
+
+      form.hidden = false;
+      form.addEventListener('input', update);
+      form.addEventListener('submit', (event) => event.preventDefault());
+      update();
+    }
+  }
+  customElements.define('post-archive', PostArchive);
+</script>
+
+<style>
+  post-archive {
+    display: block;
+  }
+  form:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem var(--gap);
+    margin-bottom: 2.5rem;
+  }
+  form > label {
+    flex: 1 1 18rem;
+    max-width: 30rem;
+  }
+  [type='search'] {
+    width: 100%;
+    font: 400 1.0625rem var(--plain);
+    color: inherit;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--paper);
+    appearance: none;
+  }
+  [type='search']::placeholder {
+    color: var(--quiet);
+  }
+  fieldset {
+    display: flex;
+    border: 0;
+    padding: 0;
+  }
+  [type='radio'] {
+    position: absolute;
+    opacity: 0;
+  }
+  fieldset span {
+    display: block;
+    font: 500 0.9375rem var(--plain);
+    padding: 0.8125rem 0.875rem;
+    border: 1px solid var(--ink);
+    margin-left: -1px;
+    cursor: pointer;
+  }
+  :checked + span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  [type='radio']:focus-visible + span {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  section {
+    border-top: 3px solid var(--ink);
+    padding-block: 0.875rem 3rem;
+  }
+  h2 {
+    font-size: clamp(2.25rem, 4vw, 3.75rem);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.125rem var(--gap);
+    align-items: baseline;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 {
+    font-size: 1.375rem;
+    grid-column: 1 / -1;
+  }
+  .small,
+  .quiet {
+    font-size: 0.9375rem;
+  }
+  @media (min-width: 60rem) {
+    section:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr 4fr;
+      gap: var(--gap);
+    }
+    h2 {
+      position: sticky;
+      top: 4.5rem;
+      align-self: start;
+    }
+    li:not([hidden]) {
+      grid-template-columns: 2.4fr 1.2fr 6rem;
+    }
+    li:first-child {
+      padding-top: 0.25rem;
+    }
+    h3 {
+      grid-column: auto;
+    }
+    li .quiet {
+      text-align: right;
+    }
+  }
+</style>

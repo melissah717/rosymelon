@@ -17,6 +17,8 @@ const { body } = Astro.props as { body: Body };
 
 <style is:global>
   .prose {
+    font-size: 1.1875rem;
+    line-height: 1.65;
     display: grid;
     grid-template-columns: minmax(0, var(--measure));
     justify-content: center;
@@ -37,9 +39,7 @@ const { body } = Astro.props as { body: Body };
     margin-top: 0.75em;
   }
   .prose > blockquote {
-    color: var(--rind);
-    font: 500 clamp(1.75rem, 3.6vw, 2.75rem) / 1.2 var(--display);
-    letter-spacing: -0.02em;
+    font: 400 clamp(1.875rem, 3.6vw, 3rem) / 1.2 var(--display);
     text-wrap: balance;
     margin-block: 1.4em;
   }
@@ -55,8 +55,7 @@ const { body } = Astro.props as { body: Body };
     margin-block: 2.75rem;
   }
   .prose figcaption {
-    font-size: 1rem;
-    line-height: 1.45;
+    font: 400 0.875rem/1.45 var(--plain);
     color: var(--quiet);
     margin-top: 0.75rem;
   }

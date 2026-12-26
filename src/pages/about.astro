@@ -7,10 +7,10 @@ import { getContent } from '../lib/content';
 const { about } = await getContent();
 ---
 
-<Page tone="flesh" title={about.title}>
-  <div class="field"><h1 class="title">{about.title}</h1></div>
-  {about.photo && <div class="photo after-field"><Picture photo={about.photo} sizes="(min-width: 48rem) 48rem, 100vw" first /></div>}
-  <div class:list={["body", { "after-field": !about.photo }]}><Prose body={about.body} /></div>
+<Page title={about.title}>
+  <h1 class="title">{about.title}</h1>
+  {about.photo && <div class="photo"><Picture photo={about.photo} sizes="(min-width: 48rem) 48rem, 100vw" first /></div>}
+  <div class="body"><Prose body={about.body} /></div>
 </Page>
 
 <style>

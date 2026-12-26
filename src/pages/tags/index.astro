@@ -5,9 +5,9 @@ import { getContent, tagsInUse } from '../../lib/content';
 const tags = tagsInUse(await getContent());
 ---
 
-<Page tone="flesh" title="Tags" description="Everything, by subject.">
-  <div class="field"><h1 class="title">Tags</h1></div>
-  <ul class="inset after-field">
+<Page title="Tags" description="Everything, by subject.">
+  <h1 class="title">Tags</h1>
+  <ul class="inset">
     {
       tags.map(({ name, slug, count }) => (
         <li>
@@ -25,11 +25,16 @@ const tags = tagsInUse(await getContent());
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 2.5rem;
-    font: 500 clamp(1.75rem, 3.6vw, 2.75rem) / 1.2 var(--display);
-    letter-spacing: -0.02em;
+    font: 400 clamp(1.75rem, 3.2vw, 2.75rem) / 1.3 var(--display);
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
   }
   .quiet {
-    font: 400 1rem var(--text);
-    letter-spacing: 0;
+    font-size: 1rem;
   }
 </style>

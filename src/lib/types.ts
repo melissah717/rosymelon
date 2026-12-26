@@ -7,6 +7,8 @@ export interface Photo {
   height: number;
   alt: string;
   caption?: string;
+  /** The part to keep in view when cropped, as a CSS object-position. */
+  focus?: string;
 }
 
 export interface Place {

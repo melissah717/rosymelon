@@ -18,6 +18,10 @@ function toPhoto(raw: any): Photo | undefined {
   const crop = raw.crop ?? { left: 0, right: 0, top: 0, bottom: 0 };
   const width = Math.round(raw.size.width * (1 - crop.left - crop.right));
   const height = Math.round(raw.size.height * (1 - crop.top - crop.bottom));
+  // The hotspot is measured on the full photo, so shift it to match the crop.
+  const { x = 0.5, y = 0.5 } = raw.hotspot ?? {};
+  const within = (at: number, start: number, end: number) =>
+    `${Math.round(Math.min(1, Math.max(0, (at - start) / (1 - start - end))) * 100)}%`;
   const widths = WIDTHS.filter((w) => w < width);
   if (width <= WIDTHS.at(-1)!) widths.push(width);
 
@@ -28,6 +32,7 @@ function toPhoto(raw: any): Photo | undefined {
     height,
     alt: raw.alt ?? '',
     caption: raw.caption,
+    focus: `${within(x, crop.left, crop.right)} ${within(y, crop.top, crop.bottom)}`,
   };
 }
 
@@ -104,6 +109,27 @@ export function latest(posts: Post[], { count = Infinity, section, tag, place, s
         (!place || p.place.slug === place),
     )
     .slice(skip, skip + count);
+}
+
+/** What to read after a post: same place first, then shared tags, then whatever is newest. */
+export function related(posts: Post[], post: Post, count: number) {
+  const tags = new Set(post.tags.map((t) => t.slug));
+  const score = (p: Post) =>
+    (p.place.slug === post.place.slug ? 2 : 0) + p.tags.filter((t) => tags.has(t.slug)).length;
+  return posts
+    .filter((p) => p !== post)
+    .sort((a, b) => score(b) - score(a) || b.date.localeCompare(a.date))
+    .slice(0, count);
+}
+
+export const sectionNames: Record<Section, string> = { story: 'Story', restaurant: 'Restaurant' };
+
+export function readingTime(body: Body) {
+  const words = body
+    .flatMap((b: any) => (b._type === 'block' ? b.children.map((c: any) => c.text) : []))
+    .join(' ')
+    .split(/\s+/).length;
+  return `${Math.max(1, Math.round(words / 220))} min read`;
 }
 
 /** Places that have something published about them, in the order they were first written about. */
