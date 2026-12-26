@@ -1,0 +1,63 @@
+---
+// The home page's opening: every place in order, solid once written about, outlined until then.
+import { placeHref } from '../lib/content';
+import type { Place, Post } from '../lib/types';
+
+interface Props {
+  places: Place[];
+  posts: Post[];
+}
+const { places, posts } = Astro.props;
+const stops = places.map((place) => ({ ...place, href: placeHref(place, posts) }));
+const waiting = stops.some((s) => !s.href);
+const been = stops.some((s) => s.href);
+---
+
+<ol>
+  {
+    stops.map(({ name, href }, i) => (
+      <li>
+        {href ? <a href={href}>{name}</a> : <span class="outlined">{name}</span>}
+        {!href && <span class="hidden"> (not yet)</span>}
+        {i < stops.length - 1 && <span class:list={['comma', { outlined: !href }]}>,</span>}
+      </li>
+    ))
+  }
+</ol>
+{
+  waiting && (
+    <p class="quiet">
+      {been ? 'Solid is where I’ve been. Outlined is where I’m going.' : 'Outlined is where I’m going. Each one fills in when I’ve written about it.'}
+    </p>
+  )
+}
+
+<style>
+  ol {
+    list-style: none;
+    padding: 0;
+    font: 800 clamp(3rem, 10.4vw, 10.5rem) / 0.98 var(--display);
+    letter-spacing: -0.02em;
+    margin-left: -0.04em;
+  }
+  li {
+    display: inline;
+  }
+  li + li::before {
+    content: ' ';
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.09em;
+    text-decoration-skip-ink: none;
+  }
+  p {
+    margin-top: 1.75rem;
+    font-size: 1rem;
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import Picture from '../Picture.astro';
+const { photo, wide } = Astro.props.node;
+---
+
+{
+  photo && (
+    <figure class:list={{ wide }}>
+      <Picture photo={photo} sizes={wide ? '(min-width: 60rem) 65vw, 100vw' : '(min-width: 42rem) 38rem, 100vw'} />
+      {photo.caption && <figcaption>{photo.caption}</figcaption>}
+    </figure>
+  )
+}

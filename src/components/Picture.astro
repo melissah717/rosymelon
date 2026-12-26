@@ -1,0 +1,23 @@
+---
+import type { Photo } from '../lib/types';
+
+interface Props {
+  photo: Photo;
+  sizes: string;
+  /** Set on the first photo of a page so it loads straight away. */
+  first?: boolean;
+}
+const { photo, sizes, first = false } = Astro.props;
+---
+
+<img
+  src={photo.src}
+  srcset={photo.srcset}
+  sizes={photo.srcset && sizes}
+  width={photo.width}
+  height={photo.height}
+  alt={photo.alt}
+  loading={first ? 'eager' : 'lazy'}
+  fetchpriority={first ? 'high' : undefined}
+  decoding="async"
+/>

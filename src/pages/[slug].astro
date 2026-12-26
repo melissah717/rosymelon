@@ -1,0 +1,153 @@
+---
+import Page from '../layouts/Page.astro';
+import Picture from '../components/Picture.astro';
+import Prose from '../components/Prose.astro';
+import { getContent, hasAffiliateLinks, monthYear } from '../lib/content';
+import { site } from '../../site.config.mjs';
+import type { Place, Post } from '../lib/types';
+
+export async function getStaticPaths() {
+  const { posts, places } = await getContent();
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      next: posts[i - 1], // posts run newest first, so the one before is the later trip
+      nextPlace: places.find((p) => p.arrival > post.date && !posts.some((q) => q.place.slug === p.slug)),
+    },
+  }));
+}
+
+const { post, next, nextPlace } = Astro.props as { post: Post; next?: Post; nextPlace?: Place };
+const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
+---
+
+<Page title={post.title} description={post.summary} image={post.cover} article={{ date: post.date }}>
+  <article>
+    <header>
+      <h1>{post.title}</h1>
+      <div>
+        <p>{post.summary}</p>
+        <p class="quiet"><a href={`/places/${post.place.slug}/`}>{where}</a><br />{monthYear(post.date)}</p>
+        {post.sponsor && <p class="sponsor">Paid partnership with {post.sponsor}.</p>}
+      </div>
+    </header>
+    {
+      post.cover && (
+        <figure class:list={['cover', { tall: post.cover.height > post.cover.width }]}>
+          <Picture photo={post.cover} sizes="100vw" first />
+          {post.cover.caption && <figcaption class="quiet">{post.cover.caption}</figcaption>}
+        </figure>
+      )
+    }
+    <div class="body"><Prose body={post.body} /></div>
+    {
+      hasAffiliateLinks(post.body) && (
+        <p class="disclosure quiet">
+          Some links in this post are affiliate links. If you buy through one, {site.name} may earn a
+          commission at no extra cost to you.
+        </p>
+      )
+    }
+  </article>
+  {
+    (next || nextPlace) && (
+      <nav class="next" aria-label="Next post">
+        <p>{next ? 'Next stop' : 'Next stop, not yet written'}</p>
+        {next ? (
+          <a href={`/${next.slug}/`}>
+            <span class="big">{next.place.name}</span>
+            <span>{next.title}</span>
+          </a>
+        ) : (
+          <span class="big outlined">{nextPlace!.name}</span>
+        )}
+      </nav>
+    )
+  }
+</Page>
+
+<style>
+  header {
+    padding: clamp(2rem, 5vw, 4.5rem) var(--edge) clamp(2.5rem, 5vw, 4rem);
+    display: grid;
+    gap: 2rem var(--gap);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 7vw, 6.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin-left: -0.03em;
+  }
+  header div {
+    display: grid;
+    gap: 1rem var(--gap);
+    align-items: start;
+  }
+  header p:first-child {
+    font-size: 1.375rem;
+    line-height: 1.45;
+    max-width: 32rem;
+  }
+  header .quiet,
+  .sponsor {
+    font-size: 1rem;
+  }
+  .sponsor {
+    font-weight: 700;
+  }
+  .cover.tall {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+  .cover figcaption {
+    font-size: 1rem;
+    padding: 0.75rem var(--edge) 0;
+  }
+  .body {
+    padding: clamp(3rem, 7vw, 6rem) var(--edge) 0;
+  }
+  .disclosure {
+    font-size: 1rem;
+    max-width: calc(var(--measure) + var(--edge) * 2);
+    padding: 3rem var(--edge) 0;
+    margin-inline: auto;
+  }
+  .next {
+    padding: clamp(5rem, 12vw, 10rem) var(--edge) 0;
+  }
+  .next a {
+    display: block;
+    text-decoration: none;
+  }
+  .big {
+    display: block;
+    font: 800 clamp(3.5rem, 15vw, 15rem) / 1 var(--display);
+    letter-spacing: -0.02em;
+    margin-left: -0.04em;
+    padding-bottom: 0.08em;
+  }
+  .next a:hover .big {
+    text-decoration: underline;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.08em;
+  }
+  @media (min-width: 60rem) {
+    header div {
+      grid-template-columns: 2fr 1fr;
+    }
+    .sponsor {
+      grid-row: 2;
+    }
+    .disclosure {
+      /* Lines up with the text column in Prose. */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 0.55fr);
+      column-gap: var(--gap);
+      max-width: none;
+    }
+    .disclosure::before {
+      content: '';
+    }
+  }
+</style>

@@ -1,0 +1,5 @@
+---
+const { href, affiliate } = Astro.props.node.markDef ?? {};
+---
+
+<a href={href} rel={affiliate ? 'sponsored noopener' : undefined}><slot /></a>

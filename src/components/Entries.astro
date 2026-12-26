@@ -1,0 +1,21 @@
+---
+import Entry from './Entry.astro';
+import type { Post } from '../lib/types';
+
+const { posts } = Astro.props as { posts: Post[] };
+---
+
+<div>{posts.map((post) => <Entry post={post} />)}</div>
+
+<style>
+  div {
+    display: grid;
+    gap: clamp(3rem, 7vw, 6rem) var(--gap);
+    align-items: start;
+  }
+  @media (min-width: 40rem) {
+    div {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

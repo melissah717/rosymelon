@@ -1,0 +1,45 @@
+---
+import Page from '../../layouts/Page.astro';
+import Entries from '../../components/Entries.astro';
+import { getContent } from '../../lib/content';
+import type { Place, Post } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const { posts, places } = await getContent();
+  return places
+    .map((place) => ({ place, posts: posts.filter((p) => p.place.slug === place.slug) }))
+    .filter(({ posts }) => posts.length > 0)
+    .map((props) => ({ params: { slug: props.place.slug }, props }));
+}
+
+const { place, posts } = Astro.props as { place: Place; posts: Post[] };
+const where = [place.name, place.country].filter(Boolean).join(', ');
+---
+
+<Page title={where} description={`Everything I've written about ${where}.`}>
+  <header>
+    <h1>{place.name}</h1>
+    {place.country && <p>{place.country}</p>}
+  </header>
+  <section><Entries posts={posts} /></section>
+</Page>
+
+<style>
+  header,
+  section {
+    padding-inline: var(--edge);
+  }
+  header {
+    padding-block: clamp(2rem, 5vw, 4.5rem) clamp(2.5rem, 6vw, 5rem);
+  }
+  h1 {
+    font-size: clamp(3.5rem, 15vw, 15rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    margin-left: -0.04em;
+  }
+  p {
+    font-size: 1.375rem;
+    margin-top: 1rem;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+const { title, rows = [] } = Astro.props.node;
+---
+
+<section class="facts">
+  {title && <h2>{title}</h2>}
+  <dl>
+    {
+      rows.map((row: { label: string; value: string }) => (
+        <div>
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  h2 {
+    font-size: 1.375rem;
+    margin-bottom: 1rem;
+  }
+  dl {
+    border-top: 3px solid var(--ink);
+  }
+  div {
+    display: grid;
+    gap: 0 1.5rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--ink);
+    line-height: 1.5;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    white-space: pre-line;
+  }
+  @media (min-width: 32rem) {
+    div {
+      grid-template-columns: 10rem 1fr;
+    }
+  }
+</style>

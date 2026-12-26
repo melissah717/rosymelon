@@ -1,0 +1,69 @@
+---
+import Picture from './Picture.astro';
+import { monthYear } from '../lib/content';
+import type { Post } from '../lib/types';
+
+interface Props {
+  post: Post;
+  lead?: boolean;
+}
+const { post, lead = false } = Astro.props;
+---
+
+<article class:list={{ lead }}>
+  {
+    post.cover && (
+      <a class="photo" href={`/${post.slug}/`} tabindex="-1" aria-hidden="true">
+        <Picture
+          photo={post.cover}
+          first={lead}
+          sizes={lead ? '(min-width: 60rem) 66vw, 100vw' : '(min-width: 40rem) 45vw, 100vw'}
+        />
+      </a>
+    )
+  }
+  <div>
+    <h2><a href={`/${post.slug}/`}>{post.title}</a></h2>
+    <p>{post.summary}</p>
+    <p class="quiet">{post.place.name}, {monthYear(post.date)}</p>
+  </div>
+</article>
+
+<style>
+  .photo {
+    display: block;
+    margin-bottom: 1.25rem;
+  }
+  h2 {
+    font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+  }
+  p {
+    margin-top: 0.75rem;
+    max-width: 34rem;
+  }
+  p.quiet {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+  @media (min-width: 60rem) {
+    .lead {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--gap);
+      align-items: end;
+    }
+    .lead .photo {
+      margin: 0 0 0 calc(var(--edge) * -1);
+    }
+    .lead h2 {
+      font-size: clamp(2rem, 3.4vw, 3.25rem);
+    }
+  }
+</style>

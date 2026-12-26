@@ -1,0 +1,108 @@
+---
+import '../styles/global.css';
+import { site } from '../../site.config.mjs';
+import { isSample } from '../lib/content';
+import type { Photo } from '../lib/types';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: Photo;
+  article?: { date: string };
+}
+
+const { title, description = site.description, image, article } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const shareImage = image && !isSample ? image.src : undefined;
+
+const jsonLd = article && {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: article.date,
+  image: shareImage,
+  mainEntityOfPage: canonical,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    {isSample && <meta name="robots" content="noindex" />}
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+        />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="name" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+        {site.name}
+      </a>
+      <nav aria-label="Main"><a href="/about/">About</a></nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <p><a href="/rss.xml">Follow by RSS</a></p>
+      {isSample && <p>Everything here is sample text and placeholder art until Sanity is connected.</p>}
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--edge);
+    top: -4rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.5rem 1rem;
+    z-index: 1;
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+  header,
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    padding: 1.5rem var(--edge);
+  }
+  .name {
+    font: 800 1.5rem/1 var(--display);
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+  nav a,
+  footer {
+    font-size: 1rem;
+  }
+  footer {
+    margin-top: clamp(5rem, 12vw, 10rem);
+    padding-block: 2rem;
+  }
+</style>
