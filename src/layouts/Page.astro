@@ -9,10 +9,12 @@ interface Props {
   title?: string;
   description?: string;
   image?: Photo;
-  article?: { date: string };
+  article?: { date: string; updated?: string };
+  /** Keeps this one page out of search engines. */
+  hide?: boolean;
 }
 
-const { title, description = site.description, image, article } = Astro.props;
+const { title, description = site.description, image, article, hide } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const { accounts, placeholder: isSample } = await getContent();
@@ -36,6 +38,7 @@ const jsonLd = article && {
   headline: title,
   description,
   datePublished: article.date,
+  dateModified: article.updated ?? article.date,
   image: shareImage,
   mainEntityOfPage: canonical,
 };
@@ -58,7 +61,7 @@ const jsonLd = article && {
     <meta property="og:url" content={canonical} />
     {shareImage && <meta property="og:image" content={shareImage} />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
-    {isSample && <meta name="robots" content="noindex" />}
+    {(isSample || hide) && <meta name="robots" content="noindex" />}
     {
       jsonLd && (
         <script
@@ -89,7 +92,6 @@ const jsonLd = article && {
       <div class="about">
         <p class="name"><a href="/">{site.name}</a></p>
         <p class="tagline">{site.tagline}</p>
-        <img src="/melon-small.webp" alt="" width="128" height="144" loading="lazy" />
       </div>
       <ul aria-label="Sections">
         {sections.map(({ name, href }) => <li><a href={href}>{name}</a></li>)}
@@ -202,10 +204,6 @@ const jsonLd = article && {
   footer .tagline {
     margin-top: 0.375rem;
   }
-  footer img {
-    width: 2.75rem;
-    margin-top: 1.25rem;
-  }
   footer ul {
     list-style: none;
     padding: 0;
@@ -226,8 +224,6 @@ const jsonLd = article && {
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line);
   }
   @media (min-width: 48rem) {
     footer {

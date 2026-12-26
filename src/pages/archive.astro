@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { getContent, sectionNames } from '../lib/content';
+import { getContent, kind } from '../lib/content';
 import type { Post } from '../lib/types';
 
 const { posts } = await getContent();
@@ -43,7 +43,7 @@ const words = (p: Post) =>
             {list.map((post) => (
               <li data-section={post.section} data-words={words(post)}>
                 <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
-                <p class="small">{sectionNames[post.section]}, {post.place.name}</p>
+                <p class="small">{kind(post)}, {post.place.name}</p>
                 <p class="quiet">{month(post.date)}</p>
               </li>
             ))}

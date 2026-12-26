@@ -11,6 +11,7 @@ const { about, accounts } = await getContent();
   <h1 class="title">{about.title}</h1>
   {about.photo && <div class="photo"><Picture photo={about.photo} sizes="(min-width: 48rem) 48rem, 100vw" first /></div>}
   <div class="body"><Prose body={about.body} /></div>
+  {about.email && <p class="write">Write to me at <a href={`mailto:${about.email}`}>{about.email}</a></p>}
   {
     accounts.length > 0 && (
       <section class="block inset" id="socials">
@@ -35,6 +36,11 @@ const { about, accounts } = await getContent();
     margin: 0 auto clamp(3rem, 6vw, 5rem);
   }
   .body {
+    padding-inline: var(--edge);
+  }
+  .write {
+    max-width: calc(var(--measure) + var(--edge) * 2);
+    margin: 2rem auto 0;
     padding-inline: var(--edge);
   }
   ul {

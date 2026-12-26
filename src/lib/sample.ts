@@ -206,7 +206,12 @@ export const sample: Content = {
     review('Name of a fourth', 'sample-review-four', '2027-02-15', hobart, { verdict: 'again', price: 'What you paid, roughly' }, art('sea', 1600, 1000)),
     review('Name of a fifth', 'sample-review-five', '2027-01-20', tbilisi, { verdict: 'again', price: 'What you paid, roughly' }, art('dunes', 1000, 1250)),
   ])
-    .map((p) => ({ ...p, rating: ratings[p.slug], featured: p.slug === 'sample-island' }))
+    .map((p, i) => ({
+      ...p,
+      rating: ratings[p.slug],
+      featured: p.slug === 'sample-island',
+      category: p.section === 'story' ? ['Travel', 'Lifestyle', 'Guides'][i % 3] : undefined,
+    }))
     .sort((a, b) => b.date.localeCompare(a.date)),
   pictures: [
     {

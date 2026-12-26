@@ -7,10 +7,10 @@ const { sets } = Astro.props as { sets: PictureSet[] };
 ---
 
 {
-  sets.map(({ place, date, photos }) => (
+  sets.map(({ title, place, date, photos }) => (
     <section>
-      <h2><a href={`/places/${place.slug}/`}>{place.name}</a></h2>
-      <p class="quiet">{monthYear(date)}</p>
+      <h2><a href={`/places/${place.slug}/`}>{title ?? place.name}</a></h2>
+      <p class="quiet">{title ? `${place.name}, ` : ''}{monthYear(date)}</p>
       <Gallery photos={photos} />
     </section>
   ))

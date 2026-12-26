@@ -3,9 +3,8 @@ import Page from '../layouts/Page.astro';
 import Picture from '../components/Picture.astro';
 import Prose from '../components/Prose.astro';
 import Cards from '../components/Cards.astro';
-import Melons from '../components/Melons.astro';
 import Facts from '../components/prose/Facts.astro';
-import { getContent, hasAffiliateLinks, monthYear, readingTime, related, sectionNames, verdicts } from '../lib/content';
+import { getContent, hasAffiliateLinks, monthYear, readingTime, related, kind, verdicts } from '../lib/content';
 import { site } from '../../site.config.mjs';
 import type { Post } from '../lib/types';
 
@@ -20,27 +19,35 @@ export async function getStaticPaths() {
 const { post, more } = Astro.props as { post: Post; more: Post[] };
 const review = post.section === 'restaurant';
 
-const { verdict, order, price, address, map } = post.restaurant ?? {};
+const { verdict, cuisine, order, price, address, map, website } = post.restaurant ?? {};
 const facts = [
   { label: 'Verdict', value: verdict && verdicts[verdict] },
+  { label: 'Kind of food', value: cuisine },
   { label: 'What to order', value: order },
   { label: 'Price for one', value: price },
   { label: 'Where', value: address ?? (map && 'See it on a map'), href: map },
+  { label: 'Website', value: website && new URL(website).hostname.replace(/^www\./, ''), href: website },
 ].filter((row) => row.value);
 const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
 ---
 
-<Page title={post.title} description={post.summary} image={post.cover} article={{ date: post.date }}>
+<Page
+  title={post.seo?.title ?? post.title}
+  description={post.seo?.description ?? post.summary}
+  image={post.cover}
+  article={{ date: post.date, updated: post.updated }}
+  hide={post.seo?.hide}
+>
   <article>
     <header class="inset">
       <p class="label">
-        <a href={review ? '/restaurants/' : '/blog/'}>{sectionNames[post.section]}</a>
+        <a href={review ? '/restaurants/' : '/blog/'}>{kind(post)}</a>
         <a href={`/places/${post.place.slug}/`}>{where}</a>
       </p>
       <h1>{post.title}</h1>
       <p class="summary">{post.summary}</p>
-      {post.rating && <p class="rating"><Melons rating={post.rating} /></p>}
-      <p class="quiet">{monthYear(post.date)} <span>{readingTime(post.body)}</span></p>
+      {post.rating && <p class="rating">Rated {post.rating} out of 5</p>}
+      <p class="quiet">{monthYear(post.date)} <span>{readingTime(post.body)}</span>{post.updated && <span>Updated {monthYear(post.updated)}</span>}</p>
       {post.sponsor && <p class="small sponsor">Paid partnership with {post.sponsor}.</p>}
     </header>
     {
@@ -95,8 +102,8 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
     gap: 1.25rem;
   }
   .rating {
-    font-size: 1.25rem;
-    margin-top: 1.25rem;
+    font: italic 500 1.5rem/1.2 var(--display);
+    margin-top: 1.125rem;
   }
   h1 {
     font-size: clamp(2.75rem, 6.4vw, 6rem);

@@ -1,5 +1,5 @@
 ---
-// A panel for trying fonts and melon colors. It only exists while running `npm run dev`:
+// A panel for trying fonts. It only exists while running `npm run dev`:
 // the layout leaves it out of the real site. Choices are remembered in this browser alone.
 
 // Google Fonts name, then the weight headings use. The first is the site's own font.
@@ -32,14 +32,6 @@ const reading = ['Literata', 'Newsreader', 'Source Serif 4', 'Lora', 'Inter', 'W
     <label>
       Reading text
       <select name="reading">{reading.map((name) => <option>{name}</option>)}</select>
-    </label>
-    <label>
-      Melons
-      <select name="melon">
-        <option value="pink">Pink</option>
-        <option value="gray">Gray</option>
-        <option value="ink">Black and white</option>
-      </select>
     </label>
     <button type="reset">Back to how it was</button>
   </form>
@@ -81,7 +73,6 @@ const reading = ['Literata', 'Newsreader', 'Source Serif 4', 'Lora', 'Inter', 'W
   const apply = async () => {
     const pick = Object.fromEntries(new FormData(form)) as Record<string, string>;
     localStorage.setItem(KEY, JSON.stringify(pick));
-    root.dataset.melon = pick.melon;
 
     if (pick.reading === 'Literata') root.style.removeProperty('--text');
     else {
@@ -155,15 +146,5 @@ const reading = ['Literata', 'Newsreader', 'Source Serif 4', 'Lora', 'Inter', 'W
   }
   html[data-try-font] :is(h1, h2, h3, .name, .name-big, .what) {
     font-weight: var(--try-weight) !important;
-  }
-  [data-melon='gray'] img[src^='/melon'] {
-    filter: grayscale(1);
-  }
-  [data-melon='ink'] img[src^='/melon'] {
-    filter: grayscale(1) brightness(0.72) contrast(9);
-  }
-  [data-melon='gray'] img[src^='/melon'].off,
-  [data-melon='ink'] img[src^='/melon'].off {
-    filter: grayscale(1);
   }
 </style>

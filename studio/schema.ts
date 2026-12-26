@@ -133,9 +133,16 @@ const post = defineType({
   name: 'post',
   title: 'Post',
   type: 'document',
+  // Tabs across the top of a post, so the writing is not buried under the settings.
+  groups: [
+    { name: 'writing', title: 'Writing', default: true },
+    { name: 'details', title: 'Details' },
+    { name: 'search', title: 'Search and sharing' },
+  ],
   fields: [
     defineField({
       name: 'section',
+      group: 'writing',
       title: 'Section',
       type: 'string',
       options: {
@@ -150,7 +157,16 @@ const post = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'category',
+      title: 'Category',
+      type: 'string',
+      group: 'details',
+      description: 'Shown in small capitals over the headline. Leave empty and it says Blog or Restaurant.',
+      options: { list: ['Travel', 'Lifestyle', 'Food and drink', 'Style', 'Guides'] },
+    }),
+    defineField({
       name: 'title',
+      group: 'writing',
       type: 'string',
       description: 'For a review, the name of the restaurant.',
       validation: (r) => r.required(),
@@ -159,6 +175,7 @@ const post = defineType({
       name: 'slug',
       title: 'Web address',
       type: 'slug',
+      group: 'details',
       options: { source: 'title' },
       validation: (r) =>
         r.required().custom((slug) =>
@@ -170,28 +187,45 @@ const post = defineType({
     defineField({
       name: 'place',
       type: 'reference',
+      group: 'details',
       to: [{ type: 'place' }],
       validation: (r) => r.required(),
     }),
     defineField({
       name: 'date',
+      group: 'details',
       title: 'Date',
       type: 'date',
       initialValue: () => new Date().toISOString().slice(0, 10),
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'updated',
+      title: 'Last updated',
+      type: 'date',
+      group: 'details',
+      description: 'Fill in when you come back and change a post, such as new prices or a place that closed.',
+      validation: (r) =>
+        r.custom((updated, { document }) =>
+          updated && document?.date && updated < (document.date as string)
+            ? 'This is before the post was first published.'
+            : true,
+        ),
+    }),
+    defineField({
       name: 'summary',
+      group: 'writing',
       title: 'Opening line',
       type: 'text',
       rows: 3,
       description: 'One or two sentences. Shown under the title, in search results and when shared.',
       validation: (r) => r.required().max(200),
     }),
-    tagsField,
+    { ...tagsField, group: 'details' },
     defineField({
       name: 'rating',
-      title: 'Rating, out of 5 melons',
+      group: 'details',
+      title: 'Rating, out of 5',
       type: 'number',
       description: 'For reviews. Leave empty on posts that are not rating anything.',
       options: { list: [1, 2, 3, 4, 5], layout: 'radio', direction: 'horizontal' },
@@ -199,6 +233,7 @@ const post = defineType({
     }),
     defineField({
       name: 'featured',
+      group: 'details',
       title: 'Feature on the home page',
       type: 'boolean',
       description: 'The newest featured post leads the home page. With none featured, the newest post does.',
@@ -208,6 +243,7 @@ const post = defineType({
       name: 'restaurant',
       title: 'The restaurant',
       type: 'object',
+      group: 'details',
       hidden: ({ document }) => document?.section !== 'restaurant',
       fields: [
         defineField({
@@ -223,6 +259,12 @@ const post = defineType({
             layout: 'radio',
           },
         }),
+        defineField({
+          name: 'cuisine',
+          title: 'Kind of food',
+          type: 'string',
+          description: 'Such as “Oaxacan”, “wine bar” or “bakery”.',
+        }),
         defineField({ name: 'order', title: 'What to order', type: 'text', rows: 2 }),
         defineField({
           name: 'price',
@@ -232,26 +274,68 @@ const post = defineType({
         }),
         defineField({ name: 'address', title: 'Address', type: 'string' }),
         defineField({ name: 'map', title: 'Map link', type: 'url' }),
+        defineField({ name: 'website', title: 'Website', type: 'url' }),
       ],
     }),
     defineField({
       name: 'cover',
       title: 'Main photo',
       type: 'image',
+      group: 'writing',
       options: { hotspot: true },
       fields: photoFields,
     }),
-    defineField({ name: 'body', type: 'body' }),
+    defineField({ name: 'body', type: 'body', group: 'writing' }),
     defineField({
       name: 'sponsor',
       title: 'Sponsored by',
       type: 'string',
+      group: 'details',
       description:
         'Leave empty unless someone paid for this post or gave you something free, such as a meal or a room. Shows a disclosure at the top.',
     }),
+    defineField({
+      name: 'seo',
+      title: 'Search and sharing',
+      type: 'object',
+      group: 'search',
+      description: 'All optional. Left empty, the title and opening line are used.',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Title for search results',
+          type: 'string',
+          description: 'A plainer title than the headline, with the words someone would search for.',
+          validation: (r) => r.max(60).warning('Search engines cut titles at about 60 characters.'),
+        }),
+        defineField({
+          name: 'description',
+          title: 'Description for search results',
+          type: 'text',
+          rows: 3,
+          validation: (r) => r.max(160).warning('Search engines cut descriptions at about 160 characters.'),
+        }),
+        defineField({
+          name: 'hide',
+          title: 'Keep this post out of search engines',
+          type: 'boolean',
+          initialValue: false,
+        }),
+      ],
+    }),
   ],
-  orderings: [{ name: 'date', title: 'Newest', by: [{ field: 'date', direction: 'desc' }] }],
-  preview: { select: { title: 'title', subtitle: 'place.name', media: 'cover' } },
+  orderings: [
+    { name: 'date', title: 'Newest', by: [{ field: 'date', direction: 'desc' }] },
+    { name: 'rating', title: 'Best rated', by: [{ field: 'rating', direction: 'desc' }] },
+  ],
+  preview: {
+    select: { title: 'title', place: 'place.name', rating: 'rating', featured: 'featured', media: 'cover' },
+    prepare: ({ title, place, rating, featured, media }) => ({
+      title,
+      subtitle: [place, rating && `${rating}/5`, featured && 'Featured'].filter(Boolean).join(', '),
+      media,
+    }),
+  },
 });
 
 const tag = defineType({
@@ -276,6 +360,11 @@ const pictures = defineType({
   type: 'document',
   description: 'Photos with no story attached. Drop in as many as you like at once.',
   fields: [
+    defineField({
+      name: 'title',
+      type: 'string',
+      description: 'Optional. Left empty, the set goes by the name of the place.',
+    }),
     defineField({
       name: 'place',
       type: 'reference',
@@ -315,7 +404,10 @@ const pictures = defineType({
     tagsField,
   ],
   orderings: [{ name: 'date', title: 'Newest', by: [{ field: 'date', direction: 'desc' }] }],
-  preview: { select: { title: 'place.name', subtitle: 'date', media: 'photos.0' } },
+  preview: {
+    select: { title: 'title', place: 'place.name', date: 'date', media: 'photos.0' },
+    prepare: ({ title, place, date, media }) => ({ title: title ?? place, subtitle: date, media }),
+  },
 });
 
 const socials = defineType({
@@ -390,6 +482,13 @@ const about = defineType({
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'photo', type: 'image', options: { hotspot: true }, fields: photoFields }),
     defineField({ name: 'body', type: 'body' }),
+    defineField({
+      name: 'email',
+      title: 'Contact email',
+      type: 'string',
+      description: 'Shown on the About page for readers and brands. Anyone can see it, so use one you are happy to publish.',
+      validation: (r) => r.email(),
+    }),
   ],
 });
 

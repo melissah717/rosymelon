@@ -61,15 +61,15 @@ async function load(): Promise<Content> {
     "posts": *[_type == "post" && defined(slug.current) && defined(place->slug.current)]
       | order(date desc) {
         "section": coalesce(section, "story"), title, "slug": slug.current, date, summary, sponsor,
-        restaurant, rating, featured, ${TAGS},
+        restaurant, rating, featured, category, updated, seo, ${TAGS},
         place->{ ${PLACE} }, cover{ ${PHOTO} }, ${BODY}
       },
     "pictures": *[_type == "pictures" && defined(place->slug.current)] | order(date desc) {
-      date, place->{ ${PLACE} }, ${TAGS}, "photos": photos[]{ ${PHOTO} }
+      title, date, place->{ ${PLACE} }, ${TAGS}, "photos": photos[]{ ${PHOTO} }
     },
     "accounts": *[_id == "socials"][0].accounts[]{ name, handle, url, note },
     "links": *[_id == "links"][0].items[defined(url)]{ title, url, note, affiliate },
-    "about": *[_id == "about"][0]{ title, photo{ ${PHOTO} }, ${BODY} }
+    "about": *[_id == "about"][0]{ title, email, photo{ ${PHOTO} }, ${BODY} }
   }`);
 
   // Until something is published, the samples stand in so there is a design to look at.
@@ -84,6 +84,7 @@ async function load(): Promise<Content> {
     links: raw.links ?? [],
     about: {
       title: raw.about?.title ?? 'About',
+      email: raw.about?.email,
       photo: toPhoto(raw.about?.photo),
       body: toBody(raw.about?.body),
     },
@@ -128,6 +129,9 @@ export function related(posts: Post[], post: Post, count: number) {
 }
 
 export const sectionNames: Record<Section, string> = { story: 'Blog', restaurant: 'Restaurant' };
+
+/** The small label over a headline: the post's category, or else its section. */
+export const kind = (post: Post) => post.category ?? sectionNames[post.section];
 
 export function readingTime(body: Body) {
   const words = body

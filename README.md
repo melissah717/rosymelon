@@ -50,7 +50,8 @@ A published post is live once the build finishes.
 ## Writing
 
 - **Blog posts** and **Restaurant reviews** are both posts, and both show under Blog. A review adds what to order, the price and the address.
-- **Ratings** are out of 5 melons. Pick one on any post that rates something.
+- **Ratings** are out of 5. Pick one in the Details tab of any post that rates something.
+- A post has three tabs in the studio: **Writing**, **Details** (category, place, date, tags, rating, featured, sponsor) and **Search and sharing**.
 - **Links** is one page for your accounts and for things you recommend. Fill in "Links page" in the studio.
 - **Photos** are sets of photos with no story. Drop in a whole batch at once.
 - **Places** appear on the site only when something published is about them.
@@ -89,8 +90,7 @@ Leave out `count` to get all of them.
 | --- | --- |
 | Name, byline, address, Sanity project | `site.config.mjs` |
 | Fonts, colors, spacing | `src/styles/global.css` |
-| The melon | `public/melon-small.webp` (ratings, footer) and `public/melon.webp`, made from `art/melon-original.png` |
-| Melon ratings | `src/components/Melons.astro` |
+| The melon | `public/melon.webp`, made from `art/melon-original.png` (favicon only for now) |
 | Home page | `src/pages/index.astro` |
 | How a post looks in lists | `src/components/Entry.astro` |
 | Archive and its search | `src/pages/archive.astro` |

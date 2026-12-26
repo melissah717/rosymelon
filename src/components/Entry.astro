@@ -2,8 +2,7 @@
 // One post in a list. `feature` leads the home page, `card` sits in a grid,
 // `row` is a headline with a thumbnail for narrow lists.
 import Picture from './Picture.astro';
-import Melons from './Melons.astro';
-import { monthYear, sectionNames } from '../lib/content';
+import { kind, monthYear } from '../lib/content';
 import type { Post } from '../lib/types';
 
 interface Props {
@@ -30,11 +29,10 @@ const sizes = {
   }
   <div class="words">
     {look === 'feature' && <p class="label kicker">Featured</p>}
-    {look !== 'row' && <p class="label">{sectionNames[post.section]}, {post.place.name}</p>}
+    {look !== 'row' && <p class="label">{kind(post)}, {post.place.name}</p>}
     <Heading><a href={href}>{post.title}</a></Heading>
     {look === 'feature' && <p class="summary">{post.summary}</p>}
-    {post.rating && look !== 'row' && <p class="rating"><Melons rating={post.rating} /></p>}
-    <p class="quiet">{look === 'row' ? `${post.place.name}, ` : ''}{monthYear(post.date)}</p>
+    <p class="quiet">{look === 'row' ? `${post.place.name}, ` : ''}{monthYear(post.date)}{post.rating && look !== 'row' && <span class="rated">Rated {post.rating} out of 5</span>}</p>
     {look === 'feature' && <p><a class="more" href={href}>Read the entry</a></p>}
   </div>
 </article>
@@ -52,10 +50,8 @@ const sizes = {
   .quiet {
     margin-top: 0.5rem;
   }
-  .rating {
-    margin-top: 0.625rem;
-    font-size: 0.875rem;
-    line-height: 1;
+  .rated {
+    margin-left: 0.875rem;
   }
 
   /* Every card's photo has the same upright shape, so a grid of them lines up. */
@@ -91,10 +87,6 @@ const sizes = {
     font-size: 1.125rem;
     line-height: 1.5;
     max-width: 30rem;
-    margin-top: 1.125rem;
-  }
-  .feature .rating {
-    font-size: 1.125rem;
     margin-top: 1.125rem;
   }
   .feature .quiet {

@@ -28,6 +28,8 @@ export type Section = 'story' | 'restaurant';
 
 export interface Restaurant {
   verdict?: 'again' | 'once' | 'skip';
+  cuisine?: string;
+  website?: string;
   order?: string;
   price?: string;
   address?: string;
@@ -46,13 +48,19 @@ export interface Post {
   tags: Tag[];
   restaurant?: Restaurant;
   sponsor?: string;
-  /** Out of 5 melons. */
+  /** Travel, Lifestyle and so on. */
+  category?: string;
+  /** When the post was last brought up to date. */
+  updated?: string;
+  seo?: { title?: string; description?: string; hide?: boolean };
+  /** Out of 5. */
   rating?: number;
   /** Leads the home page. */
   featured?: boolean;
 }
 
 export interface PictureSet {
+  title?: string;
   place: Place;
   date: string;
   photos: Photo[];
@@ -75,6 +83,8 @@ export interface LinkItem {
 
 export interface About {
   title: string;
+  /** For brands and readers to write to. */
+  email?: string;
   photo?: Photo;
   body: Body;
 }
