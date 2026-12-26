@@ -12,7 +12,7 @@ export const site = {
   // From sanity.io/manage. While projectId is empty the site shows sample posts.
   // Neither value is secret, so it is fine to commit them.
   sanity: {
-    projectId: '',
+    projectId: '24jni95u',
     dataset: 'production',
   },
 };
