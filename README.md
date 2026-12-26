@@ -34,7 +34,9 @@ Create an empty repository on GitHub (no README), then run the two commands it s
 2. Build command: `npm run build`. Deploy command: `npm run deploy`.
 3. The Worker's name must match `name` in `wrangler.jsonc`, which is `rosymelon`.
 4. Put the address Cloudflare gives you, or your own domain, into `url` in `site.config.mjs`.
-5. Add that same address to Sanity's CORS origins, with "Allow credentials" ticked. Now `/studio` works on the live site too.
+5. Add `https://studio.rosymelon.com` to Sanity's CORS origins, with "Allow credentials" ticked. That is where you write on the live site.
+
+The addresses the site answers to are listed under `routes` in `wrangler.jsonc`. Cloudflare sets them up on deploy.
 
 ### 4. Make "Publish" update the live site
 
@@ -86,6 +88,7 @@ Leave out `count` to get all of them.
 | How a post looks in lists | `src/components/Entry.astro` |
 | Archive and its search | `src/pages/archive.astro` |
 | Section pages | `src/pages/stories.astro`, `restaurants.astro`, `pictures.astro`, `socials.astro` |
+| Try-out panel (your computer only) | `src/components/TryOut.astro` |
 | Menu | `src/layouts/Page.astro` |
 | Post page | `src/pages/[slug].astro`, `src/components/Prose.astro` |
 | Fields in the editor | `studio/schema.ts` |

@@ -71,6 +71,9 @@ async function load(): Promise<Content> {
     "about": *[_id == "about"][0]{ title, photo{ ${PHOTO} }, ${BODY} }
   }`);
 
+  // Until something is published, show the samples on your own computer so there is a design to look at.
+  if (import.meta.env.DEV && raw.posts.length === 0 && raw.pictures.length === 0) return sample;
+
   return {
     posts: raw.posts.map((p): Post => ({ ...p, cover: toPhoto(p.cover), body: toBody(p.body) })),
     pictures: raw.pictures

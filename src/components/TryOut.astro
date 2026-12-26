@@ -1,0 +1,252 @@
+---
+// A panel for trying fonts, the melon and the menu. It only exists while running `npm run dev`:
+// the layout leaves it out of the real site. Choices are remembered in this browser alone.
+import { getContent, placesVisited, tagsInUse } from '../lib/content';
+
+const content = await getContent();
+const menus = {
+  '/stories/': tagsInUse(content).slice(0, 8).map((t) => [t.name, `/tags/${t.slug}/`]),
+  '/places/': placesVisited(content).slice(-8).map((p) => [p.name, `/places/${p.slug}/`]),
+};
+
+// Google Fonts name, then the weight headings use.
+const headings = [
+  ['Anton', 400],
+  ['Bebas Neue', 400],
+  ['League Gothic', 400],
+  ['Oswald', 600],
+  ['Archivo Black', 400],
+  ['Syne', 800],
+  ['Space Grotesk', 700],
+  ['Playfair Display', 800],
+  ['Bodoni Moda', 700],
+  ['Abril Fatface', 400],
+  ['DM Serif Display', 400],
+  ['Instrument Serif', 400],
+] as const;
+const reading = ['Literata', 'Newsreader', 'Source Serif 4', 'Lora', 'Inter', 'Work Sans', 'DM Sans'];
+---
+
+<details id="try-out" open data-menus={JSON.stringify(menus)}>
+  <summary>Try it out</summary>
+  <form>
+    <label>
+      Headings
+      <select name="heading">
+        {headings.map(([name, weight]) => <option value={name} data-weight={weight}>{name}</option>)}
+      </select>
+    </label>
+    <label>
+      Reading text
+      <select name="reading">{reading.map((name) => <option>{name}</option>)}</select>
+    </label>
+    <label>
+      Melon
+      <select name="melon">
+        <option value="pink">Pink</option>
+        <option value="gray">Gray</option>
+        <option value="ink">Black and white</option>
+        <option value="none">No melon, bigger name</option>
+      </select>
+    </label>
+    <label>
+      Menu
+      <select name="menu">
+        <option value="plain">White, simple</option>
+        <option value="bar">Black, with dropdowns</option>
+      </select>
+    </label>
+    <button type="reset">Back to how it was</button>
+  </form>
+</details>
+
+<script>
+  const panel = document.querySelector<HTMLDetailsElement>('#try-out')!;
+  const form = panel.querySelector('form')!;
+  const root = document.documentElement;
+  const KEY = 'try-out';
+
+  // Dropdowns, built from the tags and places in use.
+  const menus: Record<string, [string, string][]> = JSON.parse(panel.dataset.menus!);
+  for (const [href, items] of Object.entries(menus)) {
+    const link = document.querySelector(`header nav a[href="${href}"]`);
+    if (!link || items.length === 0) continue;
+    const group = document.createElement('div');
+    group.className = 'try-group';
+    const list = document.createElement('div');
+    list.className = 'try-list';
+    for (const [name, to] of items) {
+      const a = document.createElement('a');
+      a.href = to;
+      a.textContent = name;
+      list.append(a);
+    }
+    link.replaceWith(group);
+    group.append(link, list);
+  }
+
+  const load = (name: string, weight: string) => {
+    const id = `font-${name}`;
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    const axis = weight === '400' ? '' : `:wght@${weight}`;
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}${axis}&display=swap`;
+    document.head.append(link);
+    return new Promise((done) => (link.onload = link.onerror = done));
+  };
+
+  // Keeps ROSYMELON the same width on the page whatever the font's own width.
+  const fitName = async (name: string, weight: string) => {
+    const canvas = document.createElement('canvas').getContext('2d')!;
+    const width = (font: string, w: string) => {
+      canvas.font = `${w} 100px "${font}"`;
+      return canvas.measureText('ROSYMELON').width;
+    };
+    await Promise.all([document.fonts.load('100px Anton', 'R'), document.fonts.load(`${weight} 100px "${name}"`, 'R')]);
+    root.style.setProperty('--try-fit', String(width('Anton', '400') / width(name, weight)));
+  };
+
+  const apply = async () => {
+    const pick = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    localStorage.setItem(KEY, JSON.stringify(pick));
+    root.dataset.melon = pick.melon;
+    root.dataset.menu = pick.menu;
+
+    const weight = form.querySelector<HTMLOptionElement>('[name=heading] :checked')!.dataset.weight!;
+    root.style.setProperty('--display', `"${pick.heading}"`);
+    root.style.setProperty('--try-weight', weight);
+    if (pick.reading === 'Literata') root.style.removeProperty('--text');
+    else {
+      load(pick.reading, '400..700');
+      root.style.setProperty('--text', `"${pick.reading}"`);
+    }
+    if (pick.heading !== 'Anton') await load(pick.heading, weight);
+    await fitName(pick.heading, weight);
+  };
+
+  const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+  for (const [name, value] of Object.entries(saved)) {
+    const field = form.elements.namedItem(name) as HTMLSelectElement | null;
+    if (field && [...field.options].some((o) => o.value === value)) field.value = String(value);
+  }
+  form.addEventListener('change', apply);
+  form.addEventListener('reset', () => setTimeout(apply));
+  // Out of the way on a phone until asked for.
+  if (innerWidth < 640) panel.open = false;
+  apply();
+</script>
+
+<style is:inline>
+  #try-out {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 10;
+    width: 15rem;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    border: 1px solid #000;
+    font: 500 0.875rem/1.4 var(--plain);
+  }
+  #try-out:not([open]) {
+    width: auto;
+  }
+  #try-out summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  #try-out label {
+    display: block;
+    margin-top: 0.75rem;
+  }
+  #try-out select,
+  #try-out button {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.375rem;
+    font: inherit;
+    color: #000;
+    background: #fff;
+    border: 1px solid #000;
+    border-radius: 0;
+  }
+  #try-out button {
+    margin-top: 1rem;
+    cursor: pointer;
+  }
+
+  html:root :is(h1, h2, h3, .name-big) {
+    font-weight: var(--try-weight, 400);
+  }
+  html:root .hero h1 {
+    font-size: calc(16.4vw * var(--try-fit, 1)) !important;
+  }
+
+  [data-melon='gray'] img[src='/melon.webp'] {
+    filter: grayscale(1);
+  }
+  [data-melon='ink'] img[src='/melon.webp'] {
+    filter: grayscale(1) brightness(0.72) contrast(9);
+  }
+  [data-melon='none'] img[src='/melon.webp'] {
+    display: none;
+  }
+  html[data-melon='none'] .hero h1 {
+    font-size: calc(21.4vw * var(--try-fit, 1)) !important;
+  }
+
+  .try-group {
+    position: relative;
+    display: flex;
+  }
+  .try-list {
+    display: none;
+  }
+  html[data-menu='bar'] body > header {
+    background: #000;
+    color: #fff;
+  }
+  html[data-menu='bar'] body > header nav a:is(:hover, [aria-current]) {
+    border-color: #fff;
+  }
+  html[data-menu='bar'] body > header :focus-visible {
+    outline-color: #fff;
+  }
+  @media (min-width: 48rem) {
+    html[data-menu='bar'] body > header nav {
+      overflow: visible;
+    }
+    html[data-menu='bar'] .try-group > a::after {
+      content: '';
+      display: inline-block;
+      width: 0.4em;
+      height: 0.4em;
+      margin: 0 0 0.2em 0.5em;
+      border: solid;
+      border-width: 0 1.5px 1.5px 0;
+      rotate: 45deg;
+    }
+    html[data-menu='bar'] .try-group:is(:hover, :focus-within) .try-list {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: -1rem;
+      min-width: 12rem;
+      padding-block: 0.5rem;
+      background: #000;
+    }
+    html[data-menu='bar'] .try-list a {
+      display: block;
+      padding: 0.75rem 1rem;
+      border: 0;
+      color: #fff;
+      text-decoration: none;
+    }
+    html[data-menu='bar'] .try-list a:hover {
+      background: #333;
+    }
+  }
+</style>

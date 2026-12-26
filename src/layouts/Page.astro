@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import TryOut from '../components/TryOut.astro';
 import { site } from '../../site.config.mjs';
 import { getContent, isSample } from '../lib/content';
 import type { Photo } from '../lib/types';
@@ -101,6 +102,7 @@ const jsonLd = article && {
       </p>
       {isSample && <p>Everything here is sample text and placeholder art until Sanity is connected.</p>}
     </footer>
+    {import.meta.env.DEV && <TryOut />}
   </body>
 </html>
 
