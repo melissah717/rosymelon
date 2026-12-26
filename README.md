@@ -81,7 +81,7 @@ Leave out `count` to get all of them.
 | --- | --- |
 | Name, byline, address, Sanity project | `site.config.mjs` |
 | Fonts, colors, spacing | `src/styles/global.css` |
-| The melon | `public/melon.webp`, a gray version of `art/melon-original.png` |
+| The melon | `public/melon.webp`, made from `art/melon-original.png` |
 | Home page | `src/pages/index.astro` |
 | How a post looks in lists | `src/components/Entry.astro` |
 | Archive and its search | `src/pages/archive.astro` |
