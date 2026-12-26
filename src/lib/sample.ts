@@ -233,9 +233,12 @@ export const sample: Content = {
     { name: 'YouTube', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
   ],
   links: [
-    { title: 'The bag I carry everywhere', url: 'https://example.com', note: 'A sample link. Say in a few words why you recommend it.', affiliate: true },
-    { title: 'Where I book trains', url: 'https://example.com', note: 'A sample link without a commission.' },
-    { title: 'My camera', url: 'https://example.com', note: 'A sample link.', affiliate: true },
+    { title: 'Name of a bag', shop: 'Brand or shop', price: 'Price', category: 'Travel', note: 'A sample pick. One line on why you use it.', url: 'https://example.com', affiliate: true, photo: art('contour', 1000, 1250) },
+    { title: 'Name of a camera', shop: 'Brand or shop', price: 'Price', category: 'Travel', note: 'A sample pick.', url: 'https://example.com', affiliate: true, photo: art('sea', 1600, 1000) },
+    { title: 'Name of a notebook', shop: 'Brand or shop', category: 'Travel', note: 'A sample pick without a commission.', url: 'https://example.com', photo: art('dunes', 1000, 1250) },
+    { title: 'Name of some shoes', shop: 'Brand or shop', price: 'Price', category: 'Travel', note: 'A sample pick.', url: 'https://example.com', affiliate: true, photo: art('ridges', 1800, 1100) },
+    { title: 'Name of a sunscreen', shop: 'Brand or shop', price: 'Price', category: 'Beauty', note: 'A sample pick.', url: 'https://example.com', affiliate: true, photo: art('stairs', 1400, 1000) },
+    { title: 'Name of a lipstick', shop: 'Brand or shop', price: 'Price', category: 'Beauty', note: 'A sample pick.', url: 'https://example.com', affiliate: true, photo: art('sea', 1600, 1000) },
   ],
   about: {
     title: 'About',

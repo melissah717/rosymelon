@@ -1,102 +1,103 @@
 ---
-// One page for everything worth sending a reader to: your accounts, then things you recommend.
+// Products worth recommending, grouped by kind. Each one links out to where it is sold.
 import Page from '../layouts/Page.astro';
+import Picture from '../components/Picture.astro';
 import { getContent } from '../lib/content';
 import { site } from '../../site.config.mjs';
+import type { LinkItem } from '../lib/types';
 
-const { accounts, links } = await getContent();
-const host = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return '';
-  }
-};
+const { links } = await getContent();
+
+const groups = new Map<string, LinkItem[]>();
+for (const link of links) {
+  const group = link.category ?? '';
+  groups.set(group, [...(groups.get(group) ?? []), link]);
+}
 const paid = links.some((link) => link.affiliate);
 ---
 
-<Page title="Links" description={`Where to find ${site.name}, and things worth passing on.`}>
+<Page title="Links" description={`Things ${site.name} uses and recommends.`}>
   <h1 class="title">Links</h1>
   <div class="inset">
+    {paid && <p class="quiet note">Some of these are affiliate links. If you buy through one, {site.name} may earn a commission at no extra cost to you.</p>}
     {
-      accounts.length > 0 && (
+      [...groups].map(([group, items]) => (
         <section>
-          <div class="heading"><h2>Find me</h2></div>
+          {group && <div class="heading"><h2>{group}</h2></div>}
           <ul>
-            {accounts.map(({ name, handle, url, note }) => (
-              <li>
-                <a href={url} rel="me">
-                  <span class="what">{name}</span>
-                  <span class="quiet">{note}</span>
-                  <span class="label">{handle}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-    {
-      links.length > 0 && (
-        <section class:list={{ block: accounts.length > 0 }}>
-          <div class="heading"><h2>Worth passing on</h2></div>
-          <ul>
-            {links.map(({ title, url, note, affiliate }) => (
+            {items.map(({ title, url, note, shop, price, photo, affiliate }) => (
               <li>
                 <a href={url} rel={affiliate ? 'sponsored nofollow noopener' : 'noopener'}>
+                  <span class="photo">{photo && <Picture photo={photo} sizes="(min-width: 64rem) 22vw, (min-width: 34rem) 30vw, 46vw" />}</span>
+                  {shop && <span class="label">{shop}</span>}
                   <span class="what">{title}</span>
-                  <span class="quiet">{note}</span>
-                  <span class="label">{host(url)}</span>
+                  {note && <span class="quiet">{note}</span>}
+                  {price && <span class="small">{price}</span>}
                 </a>
               </li>
             ))}
           </ul>
-          {paid && <p class="quiet note">Some of these are affiliate links: if you buy through one, I may earn a small commission at no cost to you.</p>}
         </section>
-      )
+      ))
     }
-    {accounts.length + links.length === 0 && <p class="empty">Nothing here yet. <a href="/rss.xml">Follow by RSS</a> for now.</p>}
+    {links.length === 0 && <p class="empty">The first picks are on their way.</p>}
   </div>
 </Page>
 
 <style>
-  div.inset {
-    max-width: 64rem;
-    margin-inline: auto;
+  .note {
+    max-width: 34rem;
+    margin: 0 auto clamp(2rem, 4vw, 3rem);
+    text-align: center;
+  }
+  section + section {
+    margin-top: var(--block);
   }
   ul {
     list-style: none;
     padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 3.5vw, 3.5rem) var(--gap);
   }
   li a {
     display: grid;
-    gap: 0.125rem 1.5rem;
-    align-items: baseline;
-    padding-block: 1.125rem;
-    border-bottom: 1px solid var(--line);
+    gap: 0.25rem;
     text-decoration: none;
   }
+  .photo {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--wash);
+    margin-bottom: 0.625rem;
+  }
+  .photo :global(img) {
+    height: 100%;
+    object-fit: cover;
+  }
   .what {
-    font: 500 1.5rem/1.15 var(--display);
+    font: 500 1.3125rem/1.15 var(--display);
   }
   li a:hover .what {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.14em;
   }
-  .note {
-    margin-top: 1.25rem;
-    max-width: 36rem;
+  .small {
+    margin-top: 0.125rem;
   }
   .empty {
     text-align: center;
   }
-  @media (min-width: 44rem) {
-    li a {
-      grid-template-columns: 1.1fr 1.4fr auto;
+  @media (min-width: 34rem) {
+    ul {
+      grid-template-columns: repeat(3, 1fr);
     }
-    .label {
-      text-align: right;
+  }
+  @media (min-width: 64rem) {
+    ul {
+      grid-template-columns: repeat(4, 1fr);
     }
   }
 </style>

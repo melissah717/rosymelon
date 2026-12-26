@@ -133,7 +133,9 @@ const jsonLd = article && {
     text-decoration: none;
   }
   .tagline {
-    font: italic 400 1.0625rem/1.2 var(--display);
+    font: 500 0.625rem/1.4 var(--plain);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
   }
 
   header {
@@ -154,8 +156,9 @@ const jsonLd = article && {
     margin-right: -0.04em;
   }
   .front .tagline {
-    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
-    margin-top: 0.5rem;
+    font-size: clamp(0.625rem, 0.8vw, 0.75rem);
+    margin-top: clamp(0.625rem, 1.2vw, 1rem);
+    margin-right: -0.22em;
   }
 
   /* The menu stays in reach while the name scrolls away. */
@@ -202,7 +205,7 @@ const jsonLd = article && {
     line-height: 1;
   }
   footer .tagline {
-    margin-top: 0.375rem;
+    margin-top: 0.625rem;
   }
   footer ul {
     list-style: none;

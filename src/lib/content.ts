@@ -68,7 +68,7 @@ async function load(): Promise<Content> {
       title, date, place->{ ${PLACE} }, ${TAGS}, "photos": photos[]{ ${PHOTO} }
     },
     "accounts": *[_id == "socials"][0].accounts[]{ name, handle, url, note },
-    "links": *[_id == "links"][0].items[defined(url)]{ title, url, note, affiliate },
+    "links": *[_id == "links"][0].items[defined(url)]{ title, url, note, shop, price, category, affiliate, photo{ ${PHOTO} } },
     "about": *[_id == "about"][0]{ title, email, photo{ ${PHOTO} }, ${BODY} }
   }`);
 
@@ -81,7 +81,7 @@ async function load(): Promise<Content> {
       .map((s): PictureSet => ({ ...s, photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
       .filter((s) => s.photos.length > 0),
     accounts: raw.accounts ?? [],
-    links: raw.links ?? [],
+    links: (raw.links ?? []).map((link) => ({ ...link, photo: toPhoto(link.photo) })),
     about: {
       title: raw.about?.title ?? 'About',
       email: raw.about?.email,

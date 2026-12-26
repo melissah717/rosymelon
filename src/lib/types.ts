@@ -75,6 +75,12 @@ export interface LinkItem {
   title: string;
   url: string;
   note?: string;
+  /** Where it is sold, or who makes it. */
+  shop?: string;
+  price?: string;
+  /** The heading it sits under on the Links page. */
+  category?: string;
+  photo?: Photo;
   affiliate?: boolean;
 }
 

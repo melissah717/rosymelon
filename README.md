@@ -52,7 +52,7 @@ A published post is live once the build finishes.
 - **Blog posts** are the one kind of post. For a post about a restaurant, open "Restaurant details" in the Details tab to add what to order, the price and the address.
 - **Ratings** are out of 5. Pick one in the Details tab of any post that rates something.
 - A post has three tabs in the studio: **Writing**, **Details** (category, place, date, tags, rating, featured, sponsor) and **Search and sharing**.
-- **Links** is one page for your accounts and for things you recommend. Fill in "Links page" in the studio.
+- **Links** is a page of products you recommend, for affiliate links. Add them under "Links page" in the studio, each with a photo, brand, price and kind.
 - **Photos** are sets of photos with no story. Drop in a whole batch at once.
 - **Places** appear on the site only when something published is about them.
 - **Tags** go on posts and picture sets. Each tag gets its own page once it is used.
