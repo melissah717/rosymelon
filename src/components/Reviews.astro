@@ -1,4 +1,5 @@
 ---
+import Melons from './Melons.astro';
 import { monthYear, verdicts } from '../lib/content';
 import type { Post } from '../lib/types';
 
@@ -16,7 +17,9 @@ const { posts, level: Heading = 'h2' } = Astro.props;
         <Heading><a href={`/${post.slug}/`}>{post.title}</a></Heading>
         <p class="small">{post.place.name}</p>
         <p class="quiet">{monthYear(post.date)}</p>
-        <p class="small verdict">{post.restaurant?.verdict && verdicts[post.restaurant.verdict]}</p>
+        <p class="small verdict">
+          {post.rating ? <Melons rating={post.rating} /> : post.restaurant?.verdict && verdicts[post.restaurant.verdict]}
+        </p>
       </li>
     ))
   }

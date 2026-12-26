@@ -1,20 +1,21 @@
 ---
-// One post in a list. `lead` is the big one on the home page, `card` sits in a grid,
+// One post in a list. `feature` leads the home page, `card` sits in a grid,
 // `row` is a headline with a thumbnail for narrow lists.
 import Picture from './Picture.astro';
-import { monthYear, readingTime, sectionNames } from '../lib/content';
+import Melons from './Melons.astro';
+import { monthYear, sectionNames } from '../lib/content';
 import type { Post } from '../lib/types';
 
 interface Props {
   post: Post;
-  look?: 'lead' | 'card' | 'row';
+  look?: 'feature' | 'card' | 'row';
 }
 const { post, look = 'card' } = Astro.props;
 const href = `/${post.slug}/`;
-const Heading = look === 'lead' ? 'h2' : 'h3';
+const Heading = look === 'feature' ? 'h2' : 'h3';
 const sizes = {
-  lead: '(min-width: 64rem) 66vw, 100vw',
-  card: '(min-width: 64rem) 32vw, (min-width: 40rem) 48vw, 100vw',
+  feature: '(min-width: 56rem) 58vw, 100vw',
+  card: '(min-width: 64rem) 30vw, (min-width: 34rem) 46vw, 100vw',
   row: '6rem',
 }[look];
 ---
@@ -23,18 +24,18 @@ const sizes = {
   {
     post.cover && (
       <a class="photo" href={href} tabindex="-1" aria-hidden="true">
-        <Picture photo={post.cover} sizes={sizes} first={look === 'lead'} />
+        <Picture photo={post.cover} sizes={sizes} first={look === 'feature'} />
       </a>
     )
   }
   <div class="words">
+    {look === 'feature' && <p class="label kicker">Featured</p>}
     {look !== 'row' && <p class="label">{sectionNames[post.section]}, {post.place.name}</p>}
     <Heading><a href={href}>{post.title}</a></Heading>
-    {look !== 'row' && <p class="summary">{post.summary}</p>}
-    <p class="quiet">
-      {look === 'row' ? `${post.place.name}, ` : ''}{monthYear(post.date)}
-      {look !== 'row' && <span>{readingTime(post.body)}</span>}
-    </p>
+    {look === 'feature' && <p class="summary">{post.summary}</p>}
+    {post.rating && look !== 'row' && <p class="rating"><Melons rating={post.rating} /></p>}
+    <p class="quiet">{look === 'row' ? `${post.place.name}, ` : ''}{monthYear(post.date)}</p>
+    {look === 'feature' && <p><a class="more" href={href}>Read the entry</a></p>}
   </div>
 </article>
 
@@ -48,46 +49,65 @@ const sizes = {
     height: 100%;
     object-fit: cover;
   }
-  .label {
-    font: 600 0.875rem/1.4 var(--plain);
-  }
-  .summary {
-    margin-top: 0.5rem;
-    max-width: 36rem;
-  }
   .quiet {
     margin-top: 0.5rem;
   }
-  .quiet span {
-    margin-left: 0.875rem;
+  .rating {
+    margin-top: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1;
   }
 
+  /* Every card's photo has the same upright shape, so a grid of them lines up. */
   .card .photo {
-    aspect-ratio: 3 / 2;
-    margin-bottom: 0.875rem;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 1rem;
   }
   .card h3 {
-    font-size: clamp(1.5rem, 1.9vw, 1.875rem);
-    margin-top: 0.25rem;
+    font-size: clamp(1.5rem, 2.1vw, 1.875rem);
+    margin-top: 0.5rem;
   }
 
-  .lead {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 1.5rem;
+  .feature {
+    display: grid;
+    gap: 1.5rem var(--gap);
+    align-items: center;
   }
-  .lead .photo {
-    aspect-ratio: 16 / 9;
+  .feature .photo {
+    aspect-ratio: 4 / 3;
   }
-  .lead h2 {
-    font-size: clamp(2.25rem, 4.6vw, 4.5rem);
-    line-height: 1.08;
-    margin-top: 0.375rem;
+  .kicker {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--ink);
   }
-  .lead .summary {
-    font-size: 1.25rem;
-    line-height: 1.45;
-    margin-top: 0.875rem;
+  .feature h2 {
+    font-size: clamp(2.5rem, 5.2vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+    margin-top: 0.75rem;
+  }
+  .summary {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    max-width: 30rem;
+    margin-top: 1.125rem;
+  }
+  .feature .rating {
+    font-size: 1.125rem;
+    margin-top: 1.125rem;
+  }
+  .feature .quiet {
+    margin-top: 1rem;
+  }
+  .feature .more {
+    display: inline-block;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 56rem) {
+    .feature {
+      grid-template-columns: 7fr 5fr;
+    }
   }
 
   .row {
@@ -98,12 +118,12 @@ const sizes = {
   .row .photo {
     order: 2;
     width: 6rem;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 5;
     align-self: start;
   }
   .row h3 {
-    font-size: 1.25rem;
-    line-height: 1.2;
+    font-size: 1.375rem;
+    line-height: 1.15;
   }
   .row .quiet {
     margin-top: 0.25rem;

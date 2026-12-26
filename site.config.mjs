@@ -6,8 +6,8 @@ export const site = {
   tagline: 'Lifestyle & travel',
   description: 'Lifestyle and travel, from everywhere I go.',
 
-  // How many of the newest posts sit at the top of the home page: one lead story, the rest beside it.
-  latestOnHome: 7,
+  // How many posts the home page lists under "Latest entries", after the featured one.
+  latestOnHome: 6,
 
   // From sanity.io/manage. While projectId is empty the site shows sample posts.
   // Neither value is secret, so it is fine to commit them.

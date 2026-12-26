@@ -46,6 +46,10 @@ export interface Post {
   tags: Tag[];
   restaurant?: Restaurant;
   sponsor?: string;
+  /** Out of 5 melons. */
+  rating?: number;
+  /** Leads the home page. */
+  featured?: boolean;
 }
 
 export interface PictureSet {
@@ -62,6 +66,13 @@ export interface Account {
   note?: string;
 }
 
+export interface LinkItem {
+  title: string;
+  url: string;
+  note?: string;
+  affiliate?: boolean;
+}
+
 export interface About {
   title: string;
   photo?: Photo;
@@ -72,6 +83,7 @@ export interface Content {
   posts: Post[]; // newest first
   pictures: PictureSet[]; // newest first
   accounts: Account[];
+  links: LinkItem[];
   about: About;
   /** True while the samples stand in for real posts. */
   placeholder?: boolean;

@@ -138,6 +138,14 @@ const longBody: Body = [
   },
 ];
 
+const ratings: Record<string, number> = {
+  'sample-review-one': 5,
+  'sample-review-two': 4,
+  'sample-review-three': 2,
+  'sample-review-four': 4,
+  'sample-review-five': 3,
+};
+
 export const sample: Content = {
   posts: (<Post[]>[
     {
@@ -197,7 +205,9 @@ export const sample: Content = {
     story('First night, no plan', 'sample-first-night', '2027-01-16', tbilisi, [onTheCheap], art('stairs', 1400, 1000)),
     review('Name of a fourth', 'sample-review-four', '2027-02-15', hobart, { verdict: 'again', price: 'What you paid, roughly' }, art('sea', 1600, 1000)),
     review('Name of a fifth', 'sample-review-five', '2027-01-20', tbilisi, { verdict: 'again', price: 'What you paid, roughly' }, art('dunes', 1000, 1250)),
-  ]).sort((a, b) => b.date.localeCompare(a.date)),
+  ])
+    .map((p) => ({ ...p, rating: ratings[p.slug], featured: p.slug === 'sample-island' }))
+    .sort((a, b) => b.date.localeCompare(a.date)),
   pictures: [
     {
       place: naoshima,
@@ -220,6 +230,11 @@ export const sample: Content = {
     { name: 'Instagram', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
     { name: 'TikTok', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
     { name: 'YouTube', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
+  ],
+  links: [
+    { title: 'The bag I carry everywhere', url: 'https://example.com', note: 'A sample link. Say in a few words why you recommend it.', affiliate: true },
+    { title: 'Where I book trains', url: 'https://example.com', note: 'A sample link without a commission.' },
+    { title: 'My camera', url: 'https://example.com', note: 'A sample link.', affiliate: true },
   ],
   about: {
     title: 'About',

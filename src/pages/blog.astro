@@ -1,13 +1,13 @@
 ---
 import Page from '../layouts/Page.astro';
 import Latest from '../components/Latest.astro';
-import { getContent, latest } from '../lib/content';
+import { getContent } from '../lib/content';
 
 const { posts } = await getContent();
-const any = latest(posts, { section: 'story', count: 1 }).length > 0;
+const any = posts.length > 0;
 ---
 
-<Page title="Blog" description="Every blog post, newest first.">
+<Page title="Blog" description="Every entry, newest first.">
   <h1 class="title">Blog</h1>
-  <div class="inset">{any ? <Latest section="story" /> : <p>The first post is on its way.</p>}</div>
+  <div class="inset">{any ? <Latest /> : <p>The first post is on its way.</p>}</div>
 </Page>

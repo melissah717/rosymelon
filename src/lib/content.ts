@@ -57,17 +57,18 @@ async function load(): Promise<Content> {
     perspective: 'published',
   });
 
-  const raw = await client.fetch<{ posts: any[]; pictures: any[]; accounts: any[] | null; about: any }>(`{
+  const raw = await client.fetch<{ posts: any[]; pictures: any[]; accounts: any[] | null; links: any[] | null; about: any }>(`{
     "posts": *[_type == "post" && defined(slug.current) && defined(place->slug.current)]
       | order(date desc) {
         "section": coalesce(section, "story"), title, "slug": slug.current, date, summary, sponsor,
-        restaurant, ${TAGS},
+        restaurant, rating, featured, ${TAGS},
         place->{ ${PLACE} }, cover{ ${PHOTO} }, ${BODY}
       },
     "pictures": *[_type == "pictures" && defined(place->slug.current)] | order(date desc) {
       date, place->{ ${PLACE} }, ${TAGS}, "photos": photos[]{ ${PHOTO} }
     },
     "accounts": *[_id == "socials"][0].accounts[]{ name, handle, url, note },
+    "links": *[_id == "links"][0].items[defined(url)]{ title, url, note, affiliate },
     "about": *[_id == "about"][0]{ title, photo{ ${PHOTO} }, ${BODY} }
   }`);
 
@@ -80,6 +81,7 @@ async function load(): Promise<Content> {
       .map((s): PictureSet => ({ ...s, photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
       .filter((s) => s.photos.length > 0),
     accounts: raw.accounts ?? [],
+    links: raw.links ?? [],
     about: {
       title: raw.about?.title ?? 'About',
       photo: toPhoto(raw.about?.photo),

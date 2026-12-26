@@ -1,0 +1,102 @@
+---
+// One page for everything worth sending a reader to: your accounts, then things you recommend.
+import Page from '../layouts/Page.astro';
+import { getContent } from '../lib/content';
+import { site } from '../../site.config.mjs';
+
+const { accounts, links } = await getContent();
+const host = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+const paid = links.some((link) => link.affiliate);
+---
+
+<Page title="Links" description={`Where to find ${site.name}, and things worth passing on.`}>
+  <h1 class="title">Links</h1>
+  <div class="inset">
+    {
+      accounts.length > 0 && (
+        <section>
+          <div class="heading"><h2>Find me</h2></div>
+          <ul>
+            {accounts.map(({ name, handle, url, note }) => (
+              <li>
+                <a href={url} rel="me">
+                  <span class="what">{name}</span>
+                  <span class="quiet">{note}</span>
+                  <span class="label">{handle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      links.length > 0 && (
+        <section class:list={{ block: accounts.length > 0 }}>
+          <div class="heading"><h2>Worth passing on</h2></div>
+          <ul>
+            {links.map(({ title, url, note, affiliate }) => (
+              <li>
+                <a href={url} rel={affiliate ? 'sponsored nofollow noopener' : 'noopener'}>
+                  <span class="what">{title}</span>
+                  <span class="quiet">{note}</span>
+                  <span class="label">{host(url)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {paid && <p class="quiet note">Some of these are affiliate links: if you buy through one, I may earn a small commission at no cost to you.</p>}
+        </section>
+      )
+    }
+    {accounts.length + links.length === 0 && <p class="empty">Nothing here yet. <a href="/rss.xml">Follow by RSS</a> for now.</p>}
+  </div>
+</Page>
+
+<style>
+  div.inset {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li a {
+    display: grid;
+    gap: 0.125rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .what {
+    font: 500 clamp(1.625rem, 3vw, 2.25rem) / 1.1 var(--display);
+  }
+  li a:hover .what {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.14em;
+  }
+  .note {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+  }
+  .empty {
+    text-align: center;
+  }
+  @media (min-width: 44rem) {
+    li a {
+      grid-template-columns: 1.1fr 1.4fr auto;
+    }
+    .label {
+      text-align: right;
+    }
+  }
+</style>

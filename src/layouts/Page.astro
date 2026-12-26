@@ -18,15 +18,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const { accounts, placeholder: isSample } = await getContent();
 const shareImage = image && !isSample ? image.src : undefined;
 
-// The home page carries the name in its hero, so the bar leaves it out there.
+// The home page is the front page: there the name is the headline.
 const home = Astro.url.pathname === '/';
+const Name = home ? 'h1' : 'p';
 
 const sections = [
   { name: 'Blog', href: '/blog/' },
-  { name: 'Restaurants', href: '/restaurants/' },
-  { name: 'Pictures', href: '/pictures/' },
-  { name: 'Archive', href: '/archive/' },
+  { name: 'Links', href: '/links/' },
+  { name: 'Photos', href: '/photos/' },
   { name: 'About', href: '/about/' },
+  { name: 'Archive', href: '/archive/' },
 ];
 
 const jsonLd = article && {
@@ -70,34 +71,38 @@ const jsonLd = article && {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
-      {!home && <a class="name" href="/">{site.name}</a>}
-      <nav aria-label="Main">
-        {
-          sections.map(({ name, href }) => (
-            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
-              {name}
-            </a>
-          ))
-        }
-      </nav>
-      <script is:inline>
-        // On a phone, bring the section you are in into view.
-        {
-          const nav = document.querySelector('header nav');
-          const here = nav.querySelector('[aria-current]');
-          if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 24;
-        }
-      </script>
+    <header class:list={{ front: home }}>
+      <Name class="name"><a href="/">{site.name}</a></Name>
+      {home && <p class="tagline">{site.tagline}</p>}
     </header>
+    <nav class="menu" aria-label="Main">
+      {
+        sections.map(({ name, href }) => (
+          <a class="label" href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+            {name}
+          </a>
+        ))
+      }
+    </nav>
     <main id="main"><slot /></main>
     <footer>
-      <p class="links">
-        <a href="/tags/">Tags</a>
-        {accounts.map(({ name, url }) => <a href={url}>{name}</a>)}
-        <a href="/rss.xml">RSS</a>
+      <div class="about">
+        <p class="name"><a href="/">{site.name}</a></p>
+        <p class="tagline">{site.tagline}</p>
+        <img src="/melon-small.webp" alt="" width="128" height="144" loading="lazy" />
+      </div>
+      <ul aria-label="Sections">
+        {sections.map(({ name, href }) => <li><a href={href}>{name}</a></li>)}
+        <li><a href="/tags/">Tags</a></li>
+      </ul>
+      <ul aria-label="Elsewhere">
+        {accounts.map(({ name, url }) => <li><a href={url} rel="me">{name}</a></li>)}
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <p class="quiet smallprint">
+        © {new Date().getFullYear()} {site.name}
+        {isSample && <span>Everything here is sample text and placeholder art until the first post is published.</span>}
       </p>
-      {isSample && <p>Everything here is sample text and placeholder art until the first post is published.</p>}
     </footer>
     {import.meta.env.DEV && <TryOut />}
   </body>
@@ -116,72 +121,120 @@ const jsonLd = article && {
   .skip:focus {
     top: 0.5rem;
   }
+  .name {
+    font-family: var(--display);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .name a {
+    text-decoration: none;
+  }
+  .tagline {
+    font: italic 400 1.25rem/1.2 var(--display);
+  }
+
   header {
+    text-align: center;
+    padding: 1.25rem var(--edge) 1rem;
+  }
+  header .name {
+    font-size: calc(clamp(1.875rem, 3.4vw, 2.75rem) * var(--fit, 1));
+    line-height: 1;
+  }
+  .front {
+    padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(1.25rem, 2.5vw, 2rem);
+  }
+  /* On the front page the name runs nearly edge to edge, like a magazine's. */
+  .front .name {
+    font-size: calc(clamp(3rem, 14.2vw, 15rem) * var(--fit, 1));
+    line-height: 0.9;
+    margin-right: -0.04em;
+  }
+  .front .tagline {
+    font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+    margin-top: clamp(0.5rem, 1.2vw, 1rem);
+  }
+
+  /* The menu stays in reach while the name scrolls away. */
+  .menu {
     position: sticky;
     top: 0;
     z-index: 2;
-    display: grid;
-    /* The menu sits in the middle whether or not the name is beside it. */
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 0 1.5rem;
-    padding-inline: var(--edge);
-    background: var(--paper);
-    border-bottom: 1px solid var(--ink);
-  }
-  .name {
-    font: 400 1.5rem/1 var(--display);
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-  /* On a phone the sections scroll sideways, like a news site's. */
-  nav {
-    grid-column: 2;
     display: flex;
-    gap: 1.75rem;
-    font: 500 0.9375rem/1 var(--plain);
+    justify-content: safe center;
+    gap: clamp(1.125rem, 3vw, 2.75rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: var(--edge);
+    background: var(--paper);
+    border-block: 1px solid var(--ink);
   }
-  nav a {
-    padding-block: 1.125rem;
+  .menu a {
+    padding-block: 0.9375rem 0.8125rem;
     text-decoration: none;
     white-space: nowrap;
-    border-bottom: 3px solid transparent;
+    border-bottom: 2px solid transparent;
   }
-  nav a:hover,
-  nav a[aria-current] {
+  .menu a:hover,
+  .menu a[aria-current] {
     border-color: var(--ink);
   }
-  nav a:focus-visible {
+  .menu a:focus-visible {
     outline-offset: -3px;
   }
-  /* On a phone the menu takes the rest of the row and scrolls sideways if it has to. */
-  @media (max-width: 44rem) {
-    header {
-      display: flex;
-    }
-    nav {
-      flex: 1;
-      justify-content: safe center;
-      gap: 1rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-right: calc(var(--edge) * -1);
-      padding-right: var(--edge);
-    }
-  }
+
   footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem var(--gap);
+    margin: var(--block) var(--edge) 0;
+    padding-block: clamp(2rem, 4vw, 3.5rem) 2rem;
+    border-top: 1px solid var(--ink);
+  }
+  .about {
+    grid-column: 1 / -1;
+  }
+  footer .name {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1;
+  }
+  footer .tagline {
+    margin-top: 0.375rem;
+  }
+  footer img {
+    width: 2.75rem;
+    margin-top: 1.25rem;
+  }
+  footer ul {
+    list-style: none;
+    padding: 0;
+    font: 400 0.9375rem/1.3 var(--plain);
+    display: grid;
+    gap: 0.625rem;
+    align-content: start;
+  }
+  footer li a {
+    text-decoration: none;
+  }
+  footer li a:hover {
+    text-decoration: underline;
+  }
+  .smallprint {
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem 2rem;
-    margin: var(--block) var(--edge) 0;
-    padding-block: 1.5rem 2rem;
-    border-top: 1px solid var(--ink);
-    font: 400 0.9375rem/1.45 var(--plain);
+    gap: 0.5rem 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
   }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+  @media (min-width: 48rem) {
+    footer {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+    .about {
+      grid-column: auto;
+    }
   }
 </style>

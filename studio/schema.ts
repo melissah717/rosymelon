@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 // Addresses the site already uses for its own pages.
-const TAKEN = ['about', 'blog', 'stories', 'restaurants', 'pictures', 'socials', 'tags', 'places', 'archive', 'studio', 'sample', '404'];
+const TAKEN = ['about', 'blog', 'links', 'photos', 'stories', 'restaurants', 'pictures', 'socials', 'tags', 'places', 'archive', 'studio', 'sample', '404'];
 
 const tagsField = defineField({
   name: 'tags',
@@ -190,6 +190,21 @@ const post = defineType({
     }),
     tagsField,
     defineField({
+      name: 'rating',
+      title: 'Rating, out of 5 melons',
+      type: 'number',
+      description: 'For reviews. Leave empty on posts that are not rating anything.',
+      options: { list: [1, 2, 3, 4, 5], layout: 'radio', direction: 'horizontal' },
+      validation: (r) => r.integer().min(1).max(5),
+    }),
+    defineField({
+      name: 'featured',
+      title: 'Feature on the home page',
+      type: 'boolean',
+      description: 'The newest featured post leads the home page. With none featured, the newest post does.',
+      initialValue: false,
+    }),
+    defineField({
       name: 'restaurant',
       title: 'The restaurant',
       type: 'object',
@@ -257,7 +272,7 @@ const tag = defineType({
 
 const pictures = defineType({
   name: 'pictures',
-  title: 'Picture set',
+  title: 'Photo set',
   type: 'document',
   description: 'Photos with no story attached. Drop in as many as you like at once.',
   fields: [
@@ -334,6 +349,39 @@ const socials = defineType({
   ],
 });
 
+const links = defineType({
+  name: 'links',
+  title: 'Links page',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'items',
+      title: 'Links',
+      description: 'Things worth passing on. Your social accounts are added to the page by themselves.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          name: 'item',
+          type: 'object',
+          fields: [
+            defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'url', title: 'Link', type: 'url', validation: (r) => r.required() }),
+            defineField({ name: 'note', title: 'Why you recommend it', type: 'string' }),
+            defineField({
+              name: 'affiliate',
+              title: 'This is an affiliate or paid link',
+              type: 'boolean',
+              description: 'Marks the link for search engines and adds a disclosure line to the page.',
+              initialValue: false,
+            }),
+          ],
+          preview: { select: { title: 'title', subtitle: 'url' } },
+        }),
+      ],
+    }),
+  ],
+});
+
 const about = defineType({
   name: 'about',
   title: 'About page',
@@ -345,4 +393,4 @@ const about = defineType({
   ],
 });
 
-export const schemaTypes = [post, pictures, place, tag, socials, about, body];
+export const schemaTypes = [post, pictures, place, tag, socials, links, about, body];

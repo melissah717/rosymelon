@@ -10,10 +10,10 @@ const { posts } = Astro.props as { posts: Post[] };
 <style>
   div {
     display: grid;
-    gap: clamp(2rem, 3.5vw, 3.5rem) var(--gap);
+    gap: clamp(2.5rem, 4.5vw, 4.5rem) var(--gap);
     align-items: start;
   }
-  @media (min-width: 40rem) {
+  @media (min-width: 34rem) {
     div {
       grid-template-columns: 1fr 1fr;
     }

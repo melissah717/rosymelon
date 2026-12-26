@@ -49,8 +49,10 @@ A published post is live once the build finishes.
 
 ## Writing
 
-- **Blog posts** and **Restaurant reviews** are both posts. A review adds a verdict, what to order, the price and the address.
-- **Pictures** are sets of photos with no story. Drop in a whole batch at once.
+- **Blog posts** and **Restaurant reviews** are both posts, and both show under Blog. A review adds what to order, the price and the address.
+- **Ratings** are out of 5 melons. Pick one on any post that rates something.
+- **Links** is one page for your accounts and for things you recommend. Fill in "Links page" in the studio.
+- **Photos** are sets of photos with no story. Drop in a whole batch at once.
 - **Places** appear on the site only when something published is about them.
 - **Tags** go on posts and picture sets. Each tag gets its own page once it is used.
 - **Socials** and the **About page** each have one entry to fill in. Both show on the About page.
@@ -61,11 +63,15 @@ A published post is live once the build finishes.
 
 The site never shows where you are going. Sanity's free plan has one catch: anything *published* there can be looked up by someone who knows how, even if the site does not show it. Drafts cannot. So keep upcoming places and unfinished posts as drafts until you are happy for people to know.
 
-## Showing the newest posts
+## The home page
 
-The top of the home page shows the newest seven: one lead story and six beside it. Change `latestOnHome` in `site.config.mjs` for a different number. Older posts flow into the sections below it, and every post is in the searchable Archive.
+It runs in a fixed order, like the front page of a magazine:
 
-To list posts anywhere else, put this in a page:
+1. **Featured.** The newest post with "Feature on the home page" ticked. With none ticked, the newest post.
+2. **Latest entries.** The next six posts. Change `latestOnHome` in `site.config.mjs` for a different number.
+3. **From the gallery.** The four newest photos.
+
+Every post is also in the searchable Archive. To list posts anywhere else, put this in a page:
 
 ```astro
 <Latest count={3} />
@@ -83,11 +89,12 @@ Leave out `count` to get all of them.
 | --- | --- |
 | Name, byline, address, Sanity project | `site.config.mjs` |
 | Fonts, colors, spacing | `src/styles/global.css` |
-| The melon | `public/melon.webp`, made from `art/melon-original.png` |
+| The melon | `public/melon-small.webp` (ratings, footer) and `public/melon.webp`, made from `art/melon-original.png` |
+| Melon ratings | `src/components/Melons.astro` |
 | Home page | `src/pages/index.astro` |
 | How a post looks in lists | `src/components/Entry.astro` |
 | Archive and its search | `src/pages/archive.astro` |
-| Section pages | `src/pages/blog.astro`, `restaurants.astro`, `pictures.astro`, `about.astro` |
+| Section pages | `src/pages/blog.astro`, `links.astro`, `photos.astro`, `about.astro` |
 | Try-out panel (your computer only) | `src/components/TryOut.astro` |
 | Menu | `src/layouts/Page.astro` |
 | Post page | `src/pages/[slug].astro`, `src/components/Prose.astro` |

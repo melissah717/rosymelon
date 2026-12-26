@@ -1,131 +1,54 @@
 ---
+// The front page, in the order a magazine would run it:
+// one featured entry, the latest entries, a few photos from the gallery.
 import Page from '../layouts/Page.astro';
 import Entry from '../components/Entry.astro';
-import Rows from '../components/Rows.astro';
 import Cards from '../components/Cards.astro';
-import Reviews from '../components/Reviews.astro';
 import Gallery from '../components/Gallery.astro';
-import { getContent, latest } from '../lib/content';
+import { getContent } from '../lib/content';
 import { site } from '../../site.config.mjs';
 
 const { posts, pictures } = await getContent();
 
-// Nothing appears twice: each part of the page takes from what the part above left over.
-const [lead, ...beside] = latest(posts, { count: site.latestOnHome });
-const rest = latest(posts, { skip: site.latestOnHome });
-const stories = latest(rest, { section: 'story', count: 3 });
-const reviews = latest(rest, { section: 'restaurant', count: 5 });
-const [set] = pictures;
+// The newest post marked "Feature on the home page" leads. With none marked, the newest post does.
+const featured = posts.find((post) => post.featured) ?? posts[0];
+const entries = posts.filter((post) => post !== featured).slice(0, site.latestOnHome);
+const photos = pictures.flatMap((set) => set.photos).slice(0, 4);
 ---
 
 <Page>
-  <section class="hero inset">
-    <div>
-      <h1>{site.name}</h1>
-      <p>{site.tagline}</p>
-    </div>
-    <img src="/melon.webp" alt="" width="783" height="883" />
-  </section>
-
-  {!lead && <p class="inset">The first post is on its way.</p>}
+  {!featured && <p class="empty inset">The first entry is on its way.</p>}
+  {featured && <section class="featured inset" aria-label="Featured"><Entry post={featured} look="feature" /></section>}
   {
-    lead && (
-      <section class="top inset">
-        <Entry post={lead} look="lead" />
-        {beside.length > 0 && (
-          <div class="beside">
-            <div class="heading">
-              <h2>Latest</h2>
-              <a href="/archive/">All posts</a>
-            </div>
-            <Rows posts={beside} />
-          </div>
-        )}
+    entries.length > 0 && (
+      <section class="block inset">
+        <div class="heading">
+          <h2>Latest entries</h2>
+          <a class="more" href="/blog/">All entries</a>
+        </div>
+        <Cards posts={entries} />
       </section>
     )
   }
   {
-    stories.length > 0 && (
+    photos.length > 0 && (
       <section class="block inset">
         <div class="heading">
-          <h2>More from the blog</h2>
-          <a href="/blog/">All blog posts</a>
+          <h2>From the gallery</h2>
+          <a class="more" href="/photos/">All photos</a>
         </div>
-        <Cards posts={stories} />
-      </section>
-    )
-  }
-  {
-    set && (
-      <section class="block inset">
-        <div class="heading">
-          <h2>Pictures from {set.place.name}</h2>
-          <a href="/pictures/">All pictures</a>
-        </div>
-        <Gallery photos={set.photos.slice(0, 2)} />
-      </section>
-    )
-  }
-  {
-    reviews.length > 0 && (
-      <section class="block inset">
-        <div class="heading">
-          <h2>Restaurants</h2>
-          <a href="/restaurants/">All restaurants</a>
-        </div>
-        <Reviews posts={reviews} level="h3" />
+        <Gallery photos={photos} />
       </section>
     )
   }
 </Page>
 
 <style>
-  .hero {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--gap);
-    padding-block: clamp(1.5rem, 2.5vw, 2.5rem);
+  .featured,
+  .empty {
+    padding-top: clamp(1.5rem, 3vw, 3rem);
   }
-  .hero h1 {
-    /* Cut to the height of the capitals, so the name sits squarely against the byline. */
-    font-size: 16.4vw;
-    line-height: 0.92;
-    text-transform: uppercase;
-    margin-left: -0.02em;
-    padding-block: 0.08em 0.02em;
-  }
-  .hero p {
-    font: 500 clamp(1.0625rem, 1.7vw, 1.625rem) / 1.3 var(--plain);
-    margin-top: 0.75rem;
-  }
-  .hero img {
-    width: 15.5vw;
-    flex: none;
-  }
-  .top {
-    display: grid;
-    gap: var(--block) var(--gap);
-    position: relative;
-    padding-top: 1.75rem;
-  }
-  .top::before {
-    content: '';
-    position: absolute;
-    inset: 0 var(--edge) auto;
-    border-top: 1px solid var(--ink);
-  }
-  @media (min-width: 64rem) {
-    .top {
-      grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
-    }
-    .beside {
-      border-left: 1px solid var(--line);
-      padding-left: var(--gap);
-    }
-    .beside .heading {
-      border-top: 0;
-      padding-top: 0;
-    }
+  .empty {
+    text-align: center;
   }
 </style>

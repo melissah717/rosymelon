@@ -3,6 +3,7 @@ import Page from '../layouts/Page.astro';
 import Picture from '../components/Picture.astro';
 import Prose from '../components/Prose.astro';
 import Cards from '../components/Cards.astro';
+import Melons from '../components/Melons.astro';
 import Facts from '../components/prose/Facts.astro';
 import { getContent, hasAffiliateLinks, monthYear, readingTime, related, sectionNames, verdicts } from '../lib/content';
 import { site } from '../../site.config.mjs';
@@ -32,12 +33,13 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
 <Page title={post.title} description={post.summary} image={post.cover} article={{ date: post.date }}>
   <article>
     <header class="inset">
-      <p class="small label">
+      <p class="label">
         <a href={review ? '/restaurants/' : '/blog/'}>{sectionNames[post.section]}</a>
         <a href={`/places/${post.place.slug}/`}>{where}</a>
       </p>
       <h1>{post.title}</h1>
       <p class="summary">{post.summary}</p>
+      {post.rating && <p class="rating"><Melons rating={post.rating} /></p>}
       <p class="quiet">{monthYear(post.date)} <span>{readingTime(post.body)}</span></p>
       {post.sponsor && <p class="small sponsor">Paid partnership with {post.sponsor}.</p>}
     </header>
@@ -74,7 +76,7 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
       <section class="block inset">
         <div class="heading">
           <h2>Read next</h2>
-          <a href="/archive/">All posts</a>
+          <a class="more" href="/archive/">All entries</a>
         </div>
         <Cards posts={more} />
       </section>
@@ -84,24 +86,30 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
 
 <style>
   header {
+    text-align: center;
     padding-block: clamp(1.75rem, 3.5vw, 3.5rem) clamp(1.5rem, 2.5vw, 2.5rem);
   }
   .label {
     display: flex;
+    justify-content: center;
     gap: 1.25rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
+  }
+  .rating {
+    font-size: 1.25rem;
+    margin-top: 1.25rem;
   }
   h1 {
-    font-size: clamp(2.5rem, 6.4vw, 6.25rem);
-    line-height: 1.08;
-    margin-top: 0.75rem;
+    font-size: clamp(2.75rem, 6.4vw, 6rem);
+    font-weight: 400;
+    line-height: 1;
+    max-width: 18ch;
+    margin: 1rem auto 0;
   }
   .summary {
     font-size: 1.375rem;
     line-height: 1.45;
-    max-width: 42rem;
-    margin-top: 1rem;
+    max-width: 38rem;
+    margin: 1.25rem auto 0;
   }
   header .quiet {
     font-size: 0.9375rem;

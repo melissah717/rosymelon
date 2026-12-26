@@ -1,4 +1,5 @@
-@import '@fontsource/anton/400.css';
+@import '@fontsource-variable/cormorant/index.css';
+@import '@fontsource-variable/cormorant/wght-italic.css';
 @import '@fontsource-variable/archivo/index.css';
 @import '@fontsource-variable/literata/opsz.css';
 @import '@fontsource-variable/literata/opsz-italic.css';
@@ -11,13 +12,14 @@
   --line: #d9d9d9;
   --wash: #f3f3f3;
 
-  --display: 'Anton', 'Impact', 'Haettenschweiler', sans-serif;
+  /* Headlines, small print, reading text. */
+  --display: 'Cormorant Variable', 'Cormorant Garamond', 'Didot', 'Bodoni MT', 'Times New Roman', serif;
   --plain: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
   --text: 'Literata Variable', 'Georgia', serif;
 
-  --edge: clamp(1.25rem, 3vw, 3rem);
-  --gap: clamp(1.25rem, 2.2vw, 2.25rem);
-  --block: clamp(3rem, 5.5vw, 5.5rem);
+  --edge: clamp(1.25rem, 4vw, 4rem);
+  --gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  --block: clamp(3.5rem, 7vw, 7rem);
   --measure: 38rem;
 }
 
@@ -68,7 +70,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -81,8 +83,9 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 400;
-  line-height: 1.12;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 
@@ -92,32 +95,49 @@ h3 {
 
 :is(h1, h2, h3) a:hover {
   text-decoration: underline;
-  text-decoration-thickness: 0.06em;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.14em;
 }
 
 /* The name at the top of a section, place or tag page. */
 .title {
-  font-size: clamp(3rem, 8vw, 7.5rem);
-  line-height: 1.05;
-  padding: clamp(1.75rem, 3.5vw, 3.5rem) var(--edge) clamp(1.5rem, 2.5vw, 2.5rem);
+  font-size: clamp(2.75rem, 7.5vw, 6.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: clamp(2.5rem, 5vw, 5rem) var(--edge) clamp(2rem, 4vw, 4rem);
 }
 
-/* Heads a group of posts, with a link to the rest of them. */
+/* The small capitals over a headline: what kind of entry it is and where. */
+.label {
+  font: 500 0.6875rem/1.4 var(--plain);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A link out of a section to the rest of it. */
+.more {
+  font: italic 500 1.1875rem/1.2 var(--display);
+  white-space: nowrap;
+}
+
+/* Heads a part of a page, with a link to the rest. */
 .heading {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  border-top: 3px solid var(--ink);
-  padding-top: 0.75rem;
-  margin-bottom: 1.25rem;
+  border-top: 1px solid var(--ink);
+  padding-top: 1rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 .heading h2 {
-  font-size: 1.625rem;
-}
-.heading a {
-  font: 500 0.9375rem var(--plain);
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .inset {
@@ -150,19 +170,5 @@ h3 {
 
 .name-big {
   font-family: var(--display);
-}
-
-/* Very large names turn to outlines when pointed at.
-   Painting the fill over the stroke keeps only the outer edge of each letter. */
-a:is(:hover, :focus-visible) .name-big {
-  color: var(--paper);
-  -webkit-text-stroke: max(0.035em, 2.5px) var(--ink);
-  paint-order: stroke fill;
-}
-
-@media (forced-colors: active) {
-  a:is(:hover, :focus-visible) .name-big {
-    color: LinkText;
-    -webkit-text-stroke: 0;
-  }
+  font-weight: 400;
 }
