@@ -4,13 +4,29 @@ import Picture from '../components/Picture.astro';
 import Prose from '../components/Prose.astro';
 import { getContent } from '../lib/content';
 
-const { about } = await getContent();
+const { about, accounts } = await getContent();
 ---
 
 <Page title={about.title}>
   <h1 class="title">{about.title}</h1>
   {about.photo && <div class="photo"><Picture photo={about.photo} sizes="(min-width: 48rem) 48rem, 100vw" first /></div>}
   <div class="body"><Prose body={about.body} /></div>
+  {
+    accounts.length > 0 && (
+      <section class="block inset" id="socials">
+        <div class="heading"><h2>Find me elsewhere</h2></div>
+        <ul>
+          {accounts.map(({ name, handle, url, note }) => (
+            <li>
+              <a href={url} rel="me"><span class="name-big">{name}</span></a>
+              <p class="small">{handle}</p>
+              {note && <p class="quiet">{note}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </Page>
 
 <style>
@@ -20,5 +36,23 @@ const { about } = await getContent();
   }
   .body {
     padding-inline: var(--edge);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.5rem var(--gap);
+  }
+  li a {
+    text-decoration: none;
+  }
+  .name-big {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.15;
+  }
+  .small {
+    font-size: 1rem;
+    font-weight: 600;
   }
 </style>

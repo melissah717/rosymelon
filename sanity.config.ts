@@ -20,11 +20,11 @@ export default defineConfig({
           .title('Write')
           .items([
             S.listItem()
-              .title('Stories')
+              .title('Blog posts')
               .id('stories')
               .child(
                 S.documentList()
-                  .title('Stories')
+                  .title('Blog posts')
                   .schemaType('post')
                   .filter('_type == "post" && section != "restaurant"')
                   .defaultOrdering([{ field: 'date', direction: 'desc' }]),

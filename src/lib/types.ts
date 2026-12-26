@@ -73,4 +73,6 @@ export interface Content {
   pictures: PictureSet[]; // newest first
   accounts: Account[];
   about: About;
+  /** True while the samples stand in for real posts. */
+  placeholder?: boolean;
 }

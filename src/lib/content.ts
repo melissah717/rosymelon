@@ -6,7 +6,7 @@ import type { Body, Content, Photo, PictureSet, Place, Post, Section, Tag } from
 
 const { projectId, dataset } = site.sanity;
 
-export const isSample = !projectId;
+const samples: Content = { ...sample, placeholder: true };
 
 const WIDTHS = [480, 800, 1200, 1800, 2400];
 
@@ -47,7 +47,7 @@ const PHOTO = `..., "size": asset->metadata.dimensions`;
 const BODY = `body[]{ ..., _type == "photo" => { ${PHOTO} } }`;
 
 async function load(): Promise<Content> {
-  if (isSample) return sample;
+  if (!projectId) return samples;
 
   const client = createClient({
     projectId,
@@ -71,8 +71,8 @@ async function load(): Promise<Content> {
     "about": *[_id == "about"][0]{ title, photo{ ${PHOTO} }, ${BODY} }
   }`);
 
-  // Until something is published, show the samples on your own computer so there is a design to look at.
-  if (import.meta.env.DEV && raw.posts.length === 0 && raw.pictures.length === 0) return sample;
+  // Until something is published, the samples stand in so there is a design to look at.
+  if (raw.posts.length === 0 && raw.pictures.length === 0) return samples;
 
   return {
     posts: raw.posts.map((p): Post => ({ ...p, cover: toPhoto(p.cover), body: toBody(p.body) })),
@@ -125,7 +125,7 @@ export function related(posts: Post[], post: Post, count: number) {
     .slice(0, count);
 }
 
-export const sectionNames: Record<Section, string> = { story: 'Story', restaurant: 'Restaurant' };
+export const sectionNames: Record<Section, string> = { story: 'Blog', restaurant: 'Restaurant' };
 
 export function readingTime(body: Body) {
   const words = body

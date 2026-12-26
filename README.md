@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4321. Until Sanity is connected, every post is a sample.
+Then open http://localhost:4321. Until your first post is published, every post is a sample.
 
 ## Set it up, once
 
@@ -22,7 +22,7 @@ Do these in order.
 3. In the project, open **API > CORS origins** and add `http://localhost:4321`, with "Allow credentials" ticked.
 4. Run `npm run dev` and open http://localhost:4321/studio to write.
 
-The samples disappear as soon as the project ID is in place.
+The samples stay until your first post or picture set is published, then disappear.
 
 ### 2. GitHub
 
@@ -49,11 +49,11 @@ A published post is live once the build finishes.
 
 ## Writing
 
-- **Stories** and **Restaurant reviews** are both posts. A review adds a verdict, what to order, the price and the address.
+- **Blog posts** and **Restaurant reviews** are both posts. A review adds a verdict, what to order, the price and the address.
 - **Pictures** are sets of photos with no story. Drop in a whole batch at once.
 - **Places** appear on the site only when something published is about them.
 - **Tags** go on posts and picture sets. Each tag gets its own page once it is used.
-- **Socials** and the **About page** each have one entry to fill in.
+- **Socials** and the **About page** each have one entry to fill in. Both show on the About page.
 - **Affiliate links**: tick "This is an affiliate or paid link" on the link. The post then shows a disclosure and the link is marked for search engines.
 - **Sponsored posts**: fill in "Sponsored by", also for a free meal or room, and the post says so at the top.
 
@@ -87,7 +87,7 @@ Leave out `count` to get all of them.
 | Home page | `src/pages/index.astro` |
 | How a post looks in lists | `src/components/Entry.astro` |
 | Archive and its search | `src/pages/archive.astro` |
-| Section pages | `src/pages/stories.astro`, `restaurants.astro`, `pictures.astro`, `socials.astro` |
+| Section pages | `src/pages/blog.astro`, `restaurants.astro`, `pictures.astro`, `about.astro` |
 | Try-out panel (your computer only) | `src/components/TryOut.astro` |
 | Menu | `src/layouts/Page.astro` |
 | Post page | `src/pages/[slug].astro`, `src/components/Prose.astro` |

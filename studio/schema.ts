@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 // Addresses the site already uses for its own pages.
-const TAKEN = ['about', 'stories', 'restaurants', 'pictures', 'socials', 'tags', 'places', 'archive', 'studio', 'sample', '404'];
+const TAKEN = ['about', 'blog', 'stories', 'restaurants', 'pictures', 'socials', 'tags', 'places', 'archive', 'studio', 'sample', '404'];
 
 const tagsField = defineField({
   name: 'tags',
@@ -140,7 +140,7 @@ const post = defineType({
       type: 'string',
       options: {
         list: [
-          { title: 'Story', value: 'story' },
+          { title: 'Blog post', value: 'story' },
           { title: 'Restaurant review', value: 'restaurant' },
         ],
         layout: 'radio',

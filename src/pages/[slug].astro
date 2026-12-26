@@ -33,7 +33,7 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
   <article>
     <header class="inset">
       <p class="small label">
-        <a href={review ? '/restaurants/' : '/stories/'}>{sectionNames[post.section]}</a>
+        <a href={review ? '/restaurants/' : '/blog/'}>{sectionNames[post.section]}</a>
         <a href={`/places/${post.place.slug}/`}>{where}</a>
       </p>
       <h1>{post.title}</h1>

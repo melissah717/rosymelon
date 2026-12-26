@@ -1,12 +1,11 @@
 ---
 // A panel for trying fonts, the melon and the menu. It only exists while running `npm run dev`:
 // the layout leaves it out of the real site. Choices are remembered in this browser alone.
-import { getContent, placesVisited, tagsInUse } from '../lib/content';
+import { getContent, tagsInUse } from '../lib/content';
 
 const content = await getContent();
 const menus = {
-  '/stories/': tagsInUse(content).slice(0, 8).map((t) => [t.name, `/tags/${t.slug}/`]),
-  '/places/': placesVisited(content).slice(-8).map((p) => [p.name, `/places/${p.slug}/`]),
+  '/blog/': tagsInUse(content).slice(0, 8).map((t) => [t.name, `/tags/${t.slug}/`]),
 };
 
 // Google Fonts name, then the weight headings use.
@@ -66,7 +65,7 @@ const reading = ['Literata', 'Newsreader', 'Source Serif 4', 'Lora', 'Inter', 'W
   const root = document.documentElement;
   const KEY = 'try-out';
 
-  // Dropdowns, built from the tags and places in use.
+  // Dropdowns, built from the tags in use.
   const menus: Record<string, [string, string][]> = JSON.parse(panel.dataset.menus!);
   for (const [href, items] of Object.entries(menus)) {
     const link = document.querySelector(`header nav a[href="${href}"]`);
