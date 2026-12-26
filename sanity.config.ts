@@ -10,8 +10,8 @@ export default defineConfig({
   dataset: site.sanity.dataset,
   schema: {
     types: schemaTypes,
-    // There is only ever one About page, so it is not offered under "Create".
-    templates: (all) => all.filter((t) => t.schemaType !== 'about'),
+    // There is only ever one of each of these, so they are not offered under "Create".
+    templates: (all) => all.filter((t) => !['about', 'socials'].includes(t.schemaType)),
   },
   plugins: [
     structureTool({
@@ -19,9 +19,35 @@ export default defineConfig({
         S.list()
           .title('Write')
           .items([
-            S.documentTypeListItem('post').title('Posts'),
-            S.documentTypeListItem('place').title('Places'),
+            S.listItem()
+              .title('Stories')
+              .id('stories')
+              .child(
+                S.documentList()
+                  .title('Stories')
+                  .schemaType('post')
+                  .filter('_type == "post" && section != "restaurant"')
+                  .defaultOrdering([{ field: 'date', direction: 'desc' }]),
+              ),
+            S.listItem()
+              .title('Restaurant reviews')
+              .id('restaurants')
+              .child(
+                S.documentList()
+                  .title('Restaurant reviews')
+                  .schemaType('post')
+                  .filter('_type == "post" && section == "restaurant"')
+                  .defaultOrdering([{ field: 'date', direction: 'desc' }]),
+              ),
+            S.documentTypeListItem('pictures').title('Pictures'),
             S.divider(),
+            S.documentTypeListItem('place').title('Places'),
+            S.documentTypeListItem('tag').title('Tags'),
+            S.divider(),
+            S.listItem()
+              .title('Socials')
+              .id('socials')
+              .child(S.document().schemaType('socials').documentId('socials')),
             S.listItem()
               .title('About page')
               .id('about')

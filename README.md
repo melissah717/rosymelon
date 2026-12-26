@@ -47,10 +47,30 @@ A published post is live once the build finishes.
 
 ## Writing
 
-- **Places** are added first, even before you go. A place is outlined on the home page until a post about it is published, then it turns solid black.
-- **Posts** each belong to one place. Several posts about one place get a page of their own.
+- **Stories** and **Restaurant reviews** are both posts. A review adds a verdict, what to order, the price and the address.
+- **Pictures** are sets of photos with no story. Drop in a whole batch at once.
+- **Places** appear on the site only when something published is about them.
+- **Tags** go on posts and picture sets. Each tag gets its own page once it is used.
+- **Socials** and the **About page** each have one entry to fill in.
 - **Affiliate links**: tick "This is an affiliate or paid link" on the link. The post then shows a disclosure and the link is marked for search engines.
-- **Sponsored posts**: fill in "Sponsored by" and the post says so at the top.
+- **Sponsored posts**: fill in "Sponsored by", also for a free meal or room, and the post says so at the top.
+
+### Keeping trips private
+
+The site never shows where you are going. Sanity's free plan has one catch: anything *published* there can be looked up by someone who knows how, even if the site does not show it. Drafts cannot. So keep upcoming places and unfinished posts as drafts until you are happy for people to know.
+
+## Showing the newest posts
+
+The home page shows the newest five. Change `latestOnHome` in `site.config.mjs` for a different number. To list posts anywhere else, put this in a page:
+
+```astro
+<Latest count={3} />
+<Latest count={6} section="restaurant" />
+<Latest count={4} tag="food" />
+<Latest place="lisbon" />
+```
+
+Leave out `count` to get all of them.
 
 ## Where things are
 
@@ -59,5 +79,7 @@ A published post is live once the build finishes.
 | Name, address, Sanity project | `site.config.mjs` |
 | Fonts, colours, spacing | `src/styles/global.css` |
 | Home page | `src/pages/index.astro`, `src/components/Route.astro` |
+| Section pages | `src/pages/stories.astro`, `restaurants.astro`, `pictures.astro`, `socials.astro` |
+| Menu | `src/layouts/Page.astro` |
 | Post page | `src/pages/[slug].astro`, `src/components/Prose.astro` |
 | Fields in the editor | `studio/schema.ts` |

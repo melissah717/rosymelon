@@ -1,0 +1,37 @@
+---
+import Gallery from './Gallery.astro';
+import { monthYear } from '../lib/content';
+import type { PictureSet } from '../lib/types';
+
+const { sets } = Astro.props as { sets: PictureSet[] };
+---
+
+{
+  sets.map(({ place, date, photos }) => (
+    <section>
+      <h2><a href={`/places/${place.slug}/`}>{place.name}</a></h2>
+      <p class="quiet">{monthYear(date)}</p>
+      <Gallery photos={photos} />
+    </section>
+  ))
+}
+
+<style>
+  section + section {
+    margin-top: clamp(4rem, 9vw, 8rem);
+  }
+  h2 {
+    font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+  }
+  p {
+    font-size: 1rem;
+    margin: 0.25rem 0 1.25rem;
+  }
+</style>

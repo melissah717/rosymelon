@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../../site.config.mjs';
-import { isSample } from '../lib/content';
+import { getContent, isSample } from '../lib/content';
 import type { Photo } from '../lib/types';
 
 interface Props {
@@ -15,6 +15,16 @@ const { title, description = site.description, image, article } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = image && !isSample ? image.src : undefined;
+
+const { accounts } = await getContent();
+
+const sections = [
+  { name: 'Stories', href: '/stories/' },
+  { name: 'Restaurants', href: '/restaurants/' },
+  { name: 'Pictures', href: '/pictures/' },
+  { name: 'Socials', href: '/socials/' },
+  { name: 'About', href: '/about/' },
+];
 
 const jsonLd = article && {
   '@context': 'https://schema.org',
@@ -60,11 +70,23 @@ const jsonLd = article && {
       <a class="name" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
         {site.name}
       </a>
-      <nav aria-label="Main"><a href="/about/">About</a></nav>
+      <nav aria-label="Main">
+        {
+          sections.map(({ name, href }) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+              {name}
+            </a>
+          ))
+        }
+      </nav>
     </header>
     <main id="main"><slot /></main>
     <footer>
-      <p><a href="/rss.xml">Follow by RSS</a></p>
+      <p class="links">
+        <a href="/tags/">Tags</a>
+        {accounts.map(({ name, url }) => <a href={url}>{name}</a>)}
+        <a href="/rss.xml">RSS</a>
+      </p>
       {isSample && <p>Everything here is sample text and placeholder art until Sanity is connected.</p>}
     </footer>
   </body>
@@ -89,7 +111,7 @@ const jsonLd = article && {
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: 0.5rem 2rem;
+    gap: 0.75rem 2rem;
     padding: 1.5rem var(--edge);
   }
   .name {
@@ -97,9 +119,31 @@ const jsonLd = article && {
     letter-spacing: -0.03em;
     text-decoration: none;
   }
-  nav a,
+  nav,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  nav,
   footer {
     font-size: 1rem;
+  }
+  @media (max-width: 30rem) {
+    nav {
+      width: 100%;
+      justify-content: space-between;
+      column-gap: 0.5rem;
+      font-size: 0.9375rem;
+    }
+  }
+  nav a {
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
   }
   footer {
     margin-top: clamp(5rem, 12vw, 10rem);

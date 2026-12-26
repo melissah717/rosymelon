@@ -10,7 +10,7 @@ interface Props {
 const { post, lead = false } = Astro.props;
 ---
 
-<article class:list={{ lead }}>
+<article class:list={{ lead, wordy: !post.cover }}>
   {
     post.cover && (
       <a class="photo" href={`/${post.slug}/`} tabindex="-1" aria-hidden="true">
@@ -25,7 +25,7 @@ const { post, lead = false } = Astro.props;
   <div>
     <h2><a href={`/${post.slug}/`}>{post.title}</a></h2>
     <p>{post.summary}</p>
-    <p class="quiet">{post.place.name}, {monthYear(post.date)}</p>
+    <p class="quiet">{post.section === 'restaurant' ? 'Restaurant in ' : ''}{post.place.name}, {monthYear(post.date)}</p>
   </div>
 </article>
 
@@ -44,6 +44,11 @@ const { post, lead = false } = Astro.props;
     text-decoration: underline;
     text-decoration-thickness: 0.07em;
   }
+  /* With no photo, the title does the work of one. */
+  .wordy h2 {
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
+    line-height: 1.02;
+  }
   p {
     margin-top: 0.75rem;
     max-width: 34rem;
@@ -53,7 +58,7 @@ const { post, lead = false } = Astro.props;
     font-size: 1rem;
   }
   @media (min-width: 60rem) {
-    .lead {
+    .lead:not(.wordy) {
       display: grid;
       grid-template-columns: 2fr 1fr;
       gap: var(--gap);
@@ -62,7 +67,7 @@ const { post, lead = false } = Astro.props;
     .lead .photo {
       margin: 0 0 0 calc(var(--edge) * -1);
     }
-    .lead h2 {
+    .lead:not(.wordy) h2 {
       font-size: clamp(2rem, 3.4vw, 3.25rem);
     }
   }

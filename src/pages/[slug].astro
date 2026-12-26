@@ -2,23 +2,35 @@
 import Page from '../layouts/Page.astro';
 import Picture from '../components/Picture.astro';
 import Prose from '../components/Prose.astro';
-import { getContent, hasAffiliateLinks, monthYear } from '../lib/content';
+import Facts from '../components/prose/Facts.astro';
+import { getContent, hasAffiliateLinks, latest, monthYear, verdicts } from '../lib/content';
 import { site } from '../../site.config.mjs';
-import type { Place, Post } from '../lib/types';
+import type { Post } from '../lib/types';
 
 export async function getStaticPaths() {
-  const { posts, places } = await getContent();
-  return posts.map((post, i) => ({
-    params: { slug: post.slug },
-    props: {
-      post,
-      next: posts[i - 1], // posts run newest first, so the one before is the later trip
-      nextPlace: places.find((p) => p.arrival > post.date && !posts.some((q) => q.place.slug === p.slug)),
-    },
-  }));
+  const { posts } = await getContent();
+  return posts.map((post) => {
+    // Newest first, so the one before is the later trip. Stays within the section.
+    const siblings = latest(posts, { section: post.section });
+    const i = siblings.indexOf(post);
+    return {
+      params: { slug: post.slug },
+      props: { post, next: siblings[i - 1], previous: siblings[i + 1] },
+    };
+  });
 }
 
-const { post, next, nextPlace } = Astro.props as { post: Post; next?: Post; nextPlace?: Place };
+const { post, next, previous } = Astro.props as { post: Post; next?: Post; previous?: Post };
+const other = next ?? previous;
+const review = post.section === 'restaurant';
+
+const { verdict, order, price, address, map } = post.restaurant ?? {};
+const facts = [
+  { label: 'Verdict', value: verdict && verdicts[verdict] },
+  { label: 'What to order', value: order },
+  { label: 'Price for one', value: price },
+  { label: 'Where', value: address ?? (map && 'See it on a map'), href: map },
+].filter((row) => row.value);
 const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
 ---
 
@@ -29,6 +41,13 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
       <div>
         <p>{post.summary}</p>
         <p class="quiet"><a href={`/places/${post.place.slug}/`}>{where}</a><br />{monthYear(post.date)}</p>
+        {
+          post.tags.length > 0 && (
+            <ul class="quiet" aria-label="Tags">
+              {post.tags.map((tag) => <li><a href={`/tags/${tag.slug}/`}>{tag.name}</a></li>)}
+            </ul>
+          )
+        }
         {post.sponsor && <p class="sponsor">Paid partnership with {post.sponsor}.</p>}
       </div>
     </header>
@@ -40,6 +59,7 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
         </figure>
       )
     }
+    {review && facts.length > 0 && <div class="review inset"><Facts node={{ rows: facts }} /></div>}
     <div class="body"><Prose body={post.body} /></div>
     {
       hasAffiliateLinks(post.body) && (
@@ -51,17 +71,13 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
     }
   </article>
   {
-    (next || nextPlace) && (
-      <nav class="next" aria-label="Next post">
-        <p>{next ? 'Next stop' : 'Next stop, not yet written'}</p>
-        {next ? (
-          <a href={`/${next.slug}/`}>
-            <span class="big">{next.place.name}</span>
-            <span>{next.title}</span>
-          </a>
-        ) : (
-          <span class="big outlined">{nextPlace!.name}</span>
-        )}
+    other && (
+      <nav class="next" aria-label="Another post">
+        <a href={`/${other.slug}/`}>
+          <span>{next ? 'Next stop' : 'The stop before'}</span>
+          <span class="big name-big">{other.place.name}</span>
+          <span>{other.title}</span>
+        </a>
       </nav>
     )
   }
@@ -93,6 +109,17 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
   .sponsor {
     font-size: 1rem;
   }
+  header ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .review {
+    max-width: calc(var(--measure) + var(--edge) * 2);
+    margin: clamp(2rem, 5vw, 4rem) auto 0;
+  }
   .sponsor {
     font-weight: 700;
   }
@@ -122,31 +149,28 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
   }
   .big {
     display: block;
-    font: 800 clamp(3.5rem, 15vw, 15rem) / 1 var(--display);
-    letter-spacing: -0.02em;
+    font-size: clamp(3.5rem, 15vw, 15rem);
+    line-height: 1.04;
     margin-left: -0.04em;
     padding-bottom: 0.08em;
-  }
-  .next a:hover .big {
-    text-decoration: underline;
-    text-decoration-thickness: 0.05em;
-    text-underline-offset: 0.08em;
   }
   @media (min-width: 60rem) {
     header div {
       grid-template-columns: 2fr 1fr;
     }
-    .sponsor {
-      grid-row: 2;
+    header div > :not(:first-child) {
+      grid-column: 2;
     }
-    .disclosure {
+    .disclosure,
+    .review {
       /* Lines up with the text column in Prose. */
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 0.55fr);
       column-gap: var(--gap);
       max-width: none;
     }
-    .disclosure::before {
+    .disclosure::before,
+    .review::before {
       content: '';
     }
   }

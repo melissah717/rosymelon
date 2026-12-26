@@ -2,7 +2,7 @@ import { createClient } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { site } from '../../site.config.mjs';
 import { sample } from './sample';
-import type { Body, Content, Photo, Place, Post } from './types';
+import type { Body, Content, Photo, PictureSet, Place, Post, Section, Tag } from './types';
 
 const { projectId, dataset } = site.sanity;
 
@@ -36,7 +36,8 @@ const toBody = (raw: any[] | null): Body =>
     block._type === 'photo' ? { ...block, photo: toPhoto(block) } : block,
   );
 
-const PLACE = `name, "slug": slug.current, country, arrival`;
+const PLACE = `name, "slug": slug.current, country`;
+const TAGS = `"tags": coalesce(tags[defined(@->slug.current)]->{ name, "slug": slug.current }, [])`;
 const PHOTO = `..., "size": asset->metadata.dimensions`;
 const BODY = `body[]{ ..., _type == "photo" => { ${PHOTO} } }`;
 
@@ -51,19 +52,26 @@ async function load(): Promise<Content> {
     perspective: 'published',
   });
 
-  const raw = await client.fetch<{ posts: any[]; places: Place[]; about: any }>(`{
+  const raw = await client.fetch<{ posts: any[]; pictures: any[]; accounts: any[] | null; about: any }>(`{
     "posts": *[_type == "post" && defined(slug.current) && defined(place->slug.current)]
       | order(date desc) {
-        title, "slug": slug.current, date, summary, sponsor,
+        "section": coalesce(section, "story"), title, "slug": slug.current, date, summary, sponsor,
+        restaurant, ${TAGS},
         place->{ ${PLACE} }, cover{ ${PHOTO} }, ${BODY}
       },
-    "places": *[_type == "place" && defined(slug.current)] | order(arrival asc) { ${PLACE} },
+    "pictures": *[_type == "pictures" && defined(place->slug.current)] | order(date desc) {
+      date, place->{ ${PLACE} }, ${TAGS}, "photos": photos[]{ ${PHOTO} }
+    },
+    "accounts": *[_id == "socials"][0].accounts[]{ name, handle, url, note },
     "about": *[_id == "about"][0]{ title, photo{ ${PHOTO} }, ${BODY} }
   }`);
 
   return {
     posts: raw.posts.map((p): Post => ({ ...p, cover: toPhoto(p.cover), body: toBody(p.body) })),
-    places: raw.places,
+    pictures: raw.pictures
+      .map((s): PictureSet => ({ ...s, photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
+      .filter((s) => s.photos.length > 0),
+    accounts: raw.accounts ?? [],
     about: {
       title: raw.about?.title ?? 'About',
       photo: toPhoto(raw.about?.photo),
@@ -77,12 +85,43 @@ let content: Promise<Content> | undefined;
 /** Everything on the site. Fetched once per build, and fresh on each reload while developing. */
 export const getContent = () => (import.meta.env.DEV ? load() : (content ??= load()));
 
-/** A place with one post links straight to it. With more, it gets a page listing them. */
-export function placeHref(place: Place, posts: Post[]): string | undefined {
-  const here = posts.filter((p) => p.place.slug === place.slug);
-  if (here.length === 0) return undefined;
-  return here.length === 1 ? `/${here[0].slug}/` : `/places/${place.slug}/`;
+interface Filter {
+  count?: number;
+  section?: Section;
+  tag?: string;
+  place?: string;
+  /** How many of the newest to leave out, for when they are already on the page. */
+  skip?: number;
 }
+
+/** The newest posts, optionally from one section, tag or place. Leave out `count` to get them all. */
+export function latest(posts: Post[], { count = Infinity, section, tag, place, skip = 0 }: Filter = {}) {
+  return posts
+    .filter(
+      (p) =>
+        (!section || p.section === section) &&
+        (!tag || p.tags.some((t) => t.slug === tag)) &&
+        (!place || p.place.slug === place),
+    )
+    .slice(skip, skip + count);
+}
+
+/** Places that have something published about them, in the order they were first written about. */
+export function placesVisited({ posts, pictures }: Content): Place[] {
+  const oldestFirst = [...posts, ...pictures].sort((a, b) => a.date.localeCompare(b.date));
+  return [...new Map(oldestFirst.map(({ place }) => [place.slug, place])).values()].filter(Boolean);
+}
+
+/** Tags in use, most used first. */
+export function tagsInUse({ posts, pictures }: Content): Array<Tag & { count: number }> {
+  const tags = new Map<string, Tag & { count: number }>();
+  for (const { slug, name } of [...posts, ...pictures].flatMap((item) => item.tags)) {
+    tags.set(slug, { slug, name, count: (tags.get(slug)?.count ?? 0) + 1 });
+  }
+  return [...tags.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+export const verdicts = { again: 'Would go back', once: 'Glad I went once', skip: 'Skip it' };
 
 export const hasAffiliateLinks = (body: Body) =>
   body.some((b: any) => b.markDefs?.some((m: any) => m._type === 'link' && m.affiliate));

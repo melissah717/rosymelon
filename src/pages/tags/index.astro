@@ -1,0 +1,35 @@
+---
+import Page from '../../layouts/Page.astro';
+import { getContent, tagsInUse } from '../../lib/content';
+
+const tags = tagsInUse(await getContent());
+---
+
+<Page title="Tags" description="Everything, by subject.">
+  <h1 class="title">Tags</h1>
+  <ul class="inset">
+    {
+      tags.map(({ name, slug, count }) => (
+        <li>
+          <a href={`/tags/${slug}/`}>{name}</a> <span class="quiet">{count}</span>
+        </li>
+      ))
+    }
+    {tags.length === 0 && <li>No tags yet.</li>}
+  </ul>
+</Page>
+
+<style>
+  ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+    font: 500 clamp(1.75rem, 3.6vw, 2.75rem) / 1.2 var(--display);
+    letter-spacing: -0.02em;
+  }
+  .quiet {
+    font: 400 1rem var(--text);
+    letter-spacing: 0;
+  }
+</style>

@@ -13,12 +13,27 @@ export interface Place {
   name: string;
   slug: string;
   country?: string;
-  arrival: string;
 }
 
 export type Body = Array<PortableTextBlock | { _type: string; _key?: string; [key: string]: unknown }>;
 
+export interface Tag {
+  name: string;
+  slug: string;
+}
+
+export type Section = 'story' | 'restaurant';
+
+export interface Restaurant {
+  verdict?: 'again' | 'once' | 'skip';
+  order?: string;
+  price?: string;
+  address?: string;
+  map?: string;
+}
+
 export interface Post {
+  section: Section;
   title: string;
   slug: string;
   date: string;
@@ -26,7 +41,23 @@ export interface Post {
   place: Place;
   cover?: Photo;
   body: Body;
+  tags: Tag[];
+  restaurant?: Restaurant;
   sponsor?: string;
+}
+
+export interface PictureSet {
+  place: Place;
+  date: string;
+  photos: Photo[];
+  tags: Tag[];
+}
+
+export interface Account {
+  name: string;
+  url: string;
+  handle?: string;
+  note?: string;
 }
 
 export interface About {
@@ -37,6 +68,7 @@ export interface About {
 
 export interface Content {
   posts: Post[]; // newest first
-  places: Place[]; // in order of arrival
+  pictures: PictureSet[]; // newest first
+  accounts: Account[];
   about: About;
 }

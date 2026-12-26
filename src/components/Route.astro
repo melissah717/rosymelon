@@ -1,44 +1,41 @@
 ---
-// The home page's opening: every place in order, solid once written about, outlined until then.
-import { placeHref } from '../lib/content';
-import type { Place, Post } from '../lib/types';
+// The home page's opening: every place written about so far, in order. It grows as the blog does.
+import type { Place } from '../lib/types';
 
-interface Props {
-  places: Place[];
-  posts: Post[];
-}
-const { places, posts } = Astro.props;
-const stops = places.map((place) => ({ ...place, href: placeHref(place, posts) }));
-const waiting = stops.some((s) => !s.href);
-const been = stops.some((s) => s.href);
+const { places } = Astro.props as { places: Place[] };
+
+// Long lists step down in size so the page never becomes only a list of names.
+const letters = places.reduce((sum, { name }) => sum + name.length, 0);
+const size = letters < 60 ? 'large' : letters < 180 ? 'medium' : 'small';
 ---
 
-<ol>
+<ol class={size}>
   {
-    stops.map(({ name, href }, i) => (
+    places.map(({ name, slug }, i) => (
       <li>
-        {href ? <a href={href}>{name}</a> : <span class="outlined">{name}</span>}
-        {!href && <span class="hidden"> (not yet)</span>}
-        {i < stops.length - 1 && <span class:list={['comma', { outlined: !href }]}>,</span>}
+        <a href={`/places/${slug}/`}><span class="name-big">{name}</span></a>
+        {i < places.length - 1 && <span class="name-big">,</span>}
       </li>
     ))
   }
 </ol>
-{
-  waiting && (
-    <p class="quiet">
-      {been ? 'Solid is where I’ve been. Outlined is where I’m going.' : 'Outlined is where I’m going. Each one fills in when I’ve written about it.'}
-    </p>
-  )
-}
 
 <style>
   ol {
     list-style: none;
     padding: 0;
-    font: 800 clamp(3rem, 10.4vw, 10.5rem) / 0.98 var(--display);
-    letter-spacing: -0.02em;
+    line-height: 0.98;
     margin-left: -0.04em;
+  }
+  .large {
+    font-size: clamp(3rem, 10.4vw, 10.5rem);
+  }
+  .medium {
+    font-size: clamp(2.25rem, 6.4vw, 6.5rem);
+  }
+  .small {
+    font-size: clamp(1.75rem, 3.8vw, 4rem);
+    line-height: 1.05;
   }
   li {
     display: inline;
@@ -48,16 +45,5 @@ const been = stops.some((s) => s.href);
   }
   a {
     text-decoration: none;
-  }
-  a:hover,
-  a:focus-visible {
-    text-decoration: underline;
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.09em;
-    text-decoration-skip-ink: none;
-  }
-  p {
-    margin-top: 1.75rem;
-    font-size: 1rem;
   }
 </style>

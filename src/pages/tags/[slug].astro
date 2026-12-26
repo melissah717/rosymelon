@@ -1,0 +1,35 @@
+---
+import Page from '../../layouts/Page.astro';
+import Latest from '../../components/Latest.astro';
+import PictureSets from '../../components/PictureSets.astro';
+import { getContent, latest, tagsInUse } from '../../lib/content';
+import type { PictureSet, Tag } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const content = await getContent();
+  return tagsInUse(content).map((tag) => ({
+    params: { slug: tag.slug },
+    props: {
+      tag,
+      hasPosts: latest(content.posts, { tag: tag.slug, count: 1 }).length > 0,
+      sets: content.pictures.filter((set) => set.tags.some((t) => t.slug === tag.slug)),
+    },
+  }));
+}
+
+const { tag, hasPosts, sets } = Astro.props as { tag: Tag; hasPosts: boolean; sets: PictureSet[] };
+---
+
+<Page title={tag.name} description={`Everything tagged ${tag.name}.`}>
+  <h1 class="title">{tag.name}</h1>
+  <div class="inset">
+    <Latest tag={tag.slug} />
+    {sets.length > 0 && <div class:list={{ after: hasPosts }}><PictureSets sets={sets} /></div>}
+  </div>
+</Page>
+
+<style>
+  .after {
+    margin-top: clamp(4rem, 9vw, 8rem);
+  }
+</style>

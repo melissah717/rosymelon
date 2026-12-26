@@ -2,31 +2,46 @@
 import Page from '../layouts/Page.astro';
 import Route from '../components/Route.astro';
 import Entry from '../components/Entry.astro';
-import Entries from '../components/Entries.astro';
-import { getContent } from '../lib/content';
+import Latest from '../components/Latest.astro';
+import PictureSets from '../components/PictureSets.astro';
+import { getContent, placesVisited } from '../lib/content';
 import { site } from '../../site.config.mjs';
 
-const { posts, places } = await getContent();
-const [latest, ...earlier] = posts;
+const content = await getContent();
+const places = placesVisited(content);
+const [newest] = content.posts;
+const [newestSet] = content.pictures;
 ---
 
 <Page>
   <h1 class="hidden">{site.name}: {site.description}</h1>
-  <section class="route" aria-label="Places">
-    {places.length > 0 ? <Route places={places} posts={posts} /> : <p>The first trip is being planned.</p>}
+  <section class="route inset" aria-label="Places">
+    {places.length > 0 ? <Route places={places} /> : <p>The first post is on its way.</p>}
   </section>
-  {latest && <section class="latest"><Entry post={latest} lead /></section>}
-  {earlier.length > 0 && <section class="earlier"><Entries posts={earlier} /></section>}
+  {newest && <section class="inset"><Entry post={newest} lead /></section>}
+  {
+    content.posts.length > 1 && (
+      <section class="inset spaced"><Latest count={site.latestOnHome - 1} skip={1} /></section>
+    )
+  }
+  {
+    newestSet && (
+      <section class="inset spaced">
+        <PictureSets sets={[{ ...newestSet, photos: newestSet.photos.slice(0, 4) }]} />
+        <p><a href="/pictures/">All pictures</a></p>
+      </section>
+    )
+  }
 </Page>
 
 <style>
-  section {
-    padding-inline: var(--edge);
-  }
   .route {
     padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3.5rem, 8vw, 7rem);
   }
-  .earlier {
+  .spaced {
     margin-top: clamp(4rem, 9vw, 8rem);
+  }
+  .spaced > p {
+    margin-top: 1.5rem;
   }
 </style>

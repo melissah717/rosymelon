@@ -5,6 +5,9 @@ export const site = {
   url: 'https://example.com',
   description: 'Notes from everywhere I go.',
 
+  // How many of the newest posts the home page shows.
+  latestOnHome: 5,
+
   // From sanity.io/manage. While projectId is empty the site shows sample posts.
   // Neither value is secret, so it is fine to commit them.
   sanity: {

@@ -1,5 +1,16 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
+// Addresses the site already uses for its own pages.
+const TAKEN = ['about', 'stories', 'restaurants', 'pictures', 'socials', 'tags', 'places', 'studio', 'sample', '404'];
+
+const tagsField = defineField({
+  name: 'tags',
+  title: 'Tags',
+  type: 'array',
+  of: [defineArrayMember({ type: 'reference', to: [{ type: 'tag' }] })],
+  validation: (r) => r.unique(),
+});
+
 const photoFields = [
   defineField({
     name: 'alt',
@@ -102,7 +113,8 @@ const place = defineType({
   name: 'place',
   title: 'Place',
   type: 'document',
-  description: 'Appears outlined on the home page until you publish a post about it, then solid black.',
+  description:
+    'Shown on the site only once a post or picture set about it is published. Publish a place after you have been: anything published in Sanity can be looked up by someone determined, drafts cannot.',
   fields: [
     defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
     defineField({
@@ -113,16 +125,6 @@ const place = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: 'country', type: 'string' }),
-    defineField({
-      name: 'arrival',
-      title: 'When you arrive (a guess is fine)',
-      type: 'date',
-      description: 'Sets the order of places on the home page.',
-      validation: (r) => r.required(),
-    }),
-  ],
-  orderings: [
-    { name: 'arrival', title: 'Arrival', by: [{ field: 'arrival', direction: 'desc' }] },
   ],
   preview: { select: { title: 'name', subtitle: 'country' } },
 });
@@ -132,13 +134,38 @@ const post = defineType({
   title: 'Post',
   type: 'document',
   fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'section',
+      title: 'Section',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Story', value: 'story' },
+          { title: 'Restaurant review', value: 'restaurant' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'story',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'title',
+      type: 'string',
+      description: 'For a review, the name of the restaurant.',
+      validation: (r) => r.required(),
+    }),
     defineField({
       name: 'slug',
       title: 'Web address',
       type: 'slug',
       options: { source: 'title' },
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r.required().custom((slug) =>
+          slug?.current && TAKEN.includes(slug.current)
+            ? 'The site already has a page at this address. Pick another.'
+            : true,
+        ),
     }),
     defineField({
       name: 'place',
@@ -161,6 +188,37 @@ const post = defineType({
       description: 'One or two sentences. Shown under the title, in search results and when shared.',
       validation: (r) => r.required().max(200),
     }),
+    tagsField,
+    defineField({
+      name: 'restaurant',
+      title: 'The restaurant',
+      type: 'object',
+      hidden: ({ document }) => document?.section !== 'restaurant',
+      fields: [
+        defineField({
+          name: 'verdict',
+          title: 'Verdict',
+          type: 'string',
+          options: {
+            list: [
+              { title: 'Would go back', value: 'again' },
+              { title: 'Glad I went once', value: 'once' },
+              { title: 'Skip it', value: 'skip' },
+            ],
+            layout: 'radio',
+          },
+        }),
+        defineField({ name: 'order', title: 'What to order', type: 'text', rows: 2 }),
+        defineField({
+          name: 'price',
+          title: 'Price for one',
+          type: 'string',
+          description: 'In your own words, such as “about €25 with wine”.',
+        }),
+        defineField({ name: 'address', title: 'Address', type: 'string' }),
+        defineField({ name: 'map', title: 'Map link', type: 'url' }),
+      ],
+    }),
     defineField({
       name: 'cover',
       title: 'Main photo',
@@ -173,11 +231,107 @@ const post = defineType({
       name: 'sponsor',
       title: 'Sponsored by',
       type: 'string',
-      description: 'Leave empty unless someone paid for this post. Shows a disclosure at the top.',
+      description:
+        'Leave empty unless someone paid for this post or gave you something free, such as a meal or a room. Shows a disclosure at the top.',
     }),
   ],
   orderings: [{ name: 'date', title: 'Newest', by: [{ field: 'date', direction: 'desc' }] }],
   preview: { select: { title: 'title', subtitle: 'place.name', media: 'cover' } },
+});
+
+const tag = defineType({
+  name: 'tag',
+  title: 'Tag',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'slug',
+      title: 'Web address',
+      type: 'slug',
+      options: { source: 'name' },
+      validation: (r) => r.required(),
+    }),
+  ],
+});
+
+const pictures = defineType({
+  name: 'pictures',
+  title: 'Picture set',
+  type: 'document',
+  description: 'Photos with no story attached. Drop in as many as you like at once.',
+  fields: [
+    defineField({
+      name: 'place',
+      type: 'reference',
+      to: [{ type: 'place' }],
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'date',
+      type: 'date',
+      initialValue: () => new Date().toISOString().slice(0, 10),
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'photos',
+      type: 'array',
+      options: { layout: 'grid' },
+      of: [
+        defineArrayMember({
+          name: 'photo',
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Describe the photo',
+              type: 'string',
+              description: 'For readers who cannot see it, and for search engines.',
+              // Only a warning, so a big batch can go up first and be described later.
+              validation: (r) => r.required().warning('Worth adding when you have a minute.'),
+            }),
+            defineField({ name: 'caption', title: 'Caption', type: 'string' }),
+          ],
+        }),
+      ],
+      validation: (r) => r.required().min(1),
+    }),
+    tagsField,
+  ],
+  orderings: [{ name: 'date', title: 'Newest', by: [{ field: 'date', direction: 'desc' }] }],
+  preview: { select: { title: 'place.name', subtitle: 'date', media: 'photos.0' } },
+});
+
+const socials = defineType({
+  name: 'socials',
+  title: 'Socials',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'accounts',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          name: 'account',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'name',
+              title: 'Where',
+              type: 'string',
+              description: 'Instagram, TikTok, YouTube…',
+              validation: (r) => r.required(),
+            }),
+            defineField({ name: 'handle', title: 'Your handle', type: 'string' }),
+            defineField({ name: 'url', title: 'Link', type: 'url', validation: (r) => r.required() }),
+            defineField({ name: 'note', title: 'What you post there', type: 'string' }),
+          ],
+          preview: { select: { title: 'name', subtitle: 'handle' } },
+        }),
+      ],
+    }),
+  ],
 });
 
 const about = defineType({
@@ -191,4 +345,4 @@ const about = defineType({
   ],
 });
 
-export const schemaTypes = [post, place, about, body];
+export const schemaTypes = [post, pictures, place, tag, socials, about, body];

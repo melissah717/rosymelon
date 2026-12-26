@@ -1,7 +1,7 @@
 // Placeholder content, shown only until a Sanity project ID is added to site.config.mjs.
 // The places and dates are made up. Once Sanity is connected this file can be deleted
 // along with public/sample and the two references to it in content.ts.
-import type { Body, Content, Photo, Place } from './types';
+import type { Body, Content, Photo, Place, Post } from './types';
 
 let key = 0;
 const k = () => `k${key++}`;
@@ -36,16 +36,47 @@ const art = (file: string, width: number, height: number, caption?: string): Pho
 
 const photo = (p: Photo, wide = false) => ({ _type: 'photo', _key: k(), photo: p, wide });
 
-const place = (name: string, country: string, arrival: string): Place => ({
+const place = (name: string, country: string): Place => ({
   name,
   country,
-  arrival,
   slug: name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''),
 });
 
-const lisbon = place('Lisbon', 'Portugal', '2027-03-04');
-const oaxaca = place('Oaxaca', 'Mexico', '2027-05-11');
-const naoshima = place('Naoshima', 'Japan', '2027-07-02');
+const lisbon = place('Lisbon', 'Portugal');
+const oaxaca = place('Oaxaca', 'Mexico');
+const naoshima = place('Naoshima', 'Japan');
+
+const tag = (name: string) => ({ name, slug: name.toLowerCase().replace(/ /g, '-') });
+const [food, islands, onFoot, onTheCheap] = ['Food', 'Islands', 'On foot', 'On the cheap'].map(tag);
+
+const reviewBody: Body = [
+  text(
+    'A sample review. Say who you were with, how hungry you were and how you found the place, because that changes everything about a meal.',
+  ),
+  text(
+    'Then the food, one or two dishes in detail and not the whole menu. The verdict, the price and what to order sit in the table above, so the writing does not have to carry them.',
+  ),
+];
+
+const review = (
+  title: string,
+  slug: string,
+  date: string,
+  where: Place,
+  restaurant: Post['restaurant'],
+  cover?: Photo,
+): Post => ({
+  section: 'restaurant',
+  title,
+  slug,
+  date,
+  summary: 'A sample review. One line on what it is and who would love it.',
+  place: where,
+  tags: [food],
+  restaurant,
+  cover,
+  body: reviewBody,
+});
 
 const longBody: Body = [
   text(
@@ -87,10 +118,12 @@ const longBody: Body = [
 ];
 
 export const sample: Content = {
-  posts: [
+  posts: (<Post[]>[
     {
+      section: 'story',
       title: 'An island you can walk across before lunch',
       slug: 'sample-island',
+      tags: [islands, onFoot],
       date: '2027-07-09',
       summary: 'A sample post. The opening line goes here and tells a reader why to keep going.',
       place: naoshima,
@@ -98,8 +131,10 @@ export const sample: Content = {
       body: longBody,
     },
     {
+      section: 'story',
       title: 'What I ate in the order I ate it',
       slug: 'sample-food',
+      tags: [food, onTheCheap],
       date: '2027-05-20',
       summary: 'A sample post with a tall main photo.',
       place: oaxaca,
@@ -107,21 +142,55 @@ export const sample: Content = {
       body: longBody,
     },
     {
+      section: 'story',
       title: 'Uphill in the wrong shoes',
       slug: 'sample-hills',
+      tags: [onFoot],
       date: '2027-03-12',
       summary: 'A sample post with a wide one.',
       place: lisbon,
       cover: art('stairs', 1400, 1000),
       body: longBody,
     },
+    review('Name of a restaurant', 'sample-review-one', '2027-07-06', naoshima, {
+      verdict: 'again',
+      order: 'The one dish you would send a friend for.',
+      price: 'What you paid, roughly',
+      address: 'Street and number',
+      map: 'https://example.com',
+    }, art('contour', 1000, 1250)),
+    review('Name of another one', 'sample-review-two', '2027-05-18', oaxaca, {
+      verdict: 'once',
+      order: 'Two things are fine too.',
+      price: 'What you paid, roughly',
+    }),
+    review('Name of a third', 'sample-review-three', '2027-03-08', lisbon, {
+      verdict: 'skip',
+      price: 'More than it was worth',
+    }),
+  ]).sort((a, b) => b.date.localeCompare(a.date)),
+  pictures: [
+    {
+      place: naoshima,
+      date: '2027-07-10',
+      tags: [islands],
+      photos: [
+        art('sea', 1600, 1000, 'A caption, if a picture needs one.'),
+        art('contour', 1000, 1250),
+        art('ridges', 1800, 1100),
+      ],
+    },
+    {
+      place: lisbon,
+      date: '2027-03-14',
+      tags: [onFoot],
+      photos: [art('dunes', 1000, 1250), art('stairs', 1400, 1000)],
+    },
   ],
-  places: [
-    lisbon,
-    oaxaca,
-    naoshima,
-    place('Tbilisi', 'Georgia', '2027-09-15'),
-    place('Tromsø', 'Norway', '2027-11-20'),
+  accounts: [
+    { name: 'Instagram', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
+    { name: 'TikTok', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
+    { name: 'YouTube', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
   ],
   about: {
     title: 'About',

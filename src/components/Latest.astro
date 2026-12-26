@@ -1,0 +1,35 @@
+---
+// The newest posts, anywhere you want them:
+//   <Latest count={3} />
+//   <Latest count={6} section="restaurant" />
+//   <Latest tag="food" />                      every post with that tag
+import Entry from './Entry.astro';
+import { getContent, latest } from '../lib/content';
+import type { Section } from '../lib/types';
+
+interface Props {
+  count?: number;
+  section?: Section;
+  tag?: string;
+  place?: string;
+  skip?: number;
+}
+
+const { posts } = await getContent();
+const found = latest(posts, Astro.props);
+---
+
+{found.length > 0 && <div>{found.map((post) => <Entry post={post} />)}</div>}
+
+<style>
+  div {
+    display: grid;
+    gap: clamp(3rem, 7vw, 6rem) var(--gap);
+    align-items: start;
+  }
+  @media (min-width: 40rem) {
+    div {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,18 +1,27 @@
 ---
 import Page from '../../layouts/Page.astro';
-import Entries from '../../components/Entries.astro';
-import { getContent } from '../../lib/content';
-import type { Place, Post } from '../../lib/types';
+import Latest from '../../components/Latest.astro';
+import PictureSets from '../../components/PictureSets.astro';
+import { getContent, latest, placesVisited } from '../../lib/content';
+import type { PictureSet, Place } from '../../lib/types';
 
 export async function getStaticPaths() {
-  const { posts, places } = await getContent();
-  return places
-    .map((place) => ({ place, posts: posts.filter((p) => p.place.slug === place.slug) }))
-    .filter(({ posts }) => posts.length > 0)
-    .map((props) => ({ params: { slug: props.place.slug }, props }));
+  const content = await getContent();
+  return placesVisited(content).map((place) => ({
+    params: { slug: place.slug },
+    props: {
+      place,
+      hasPosts: latest(content.posts, { place: place.slug, count: 1 }).length > 0,
+      sets: content.pictures.filter((set) => set.place.slug === place.slug),
+    },
+  }));
 }
 
-const { place, posts } = Astro.props as { place: Place; posts: Post[] };
+const { place, hasPosts, sets } = Astro.props as {
+  place: Place;
+  hasPosts: boolean;
+  sets: PictureSet[];
+};
 const where = [place.name, place.country].filter(Boolean).join(', ');
 ---
 
@@ -21,16 +30,15 @@ const where = [place.name, place.country].filter(Boolean).join(', ');
     <h1>{place.name}</h1>
     {place.country && <p>{place.country}</p>}
   </header>
-  <section><Entries posts={posts} /></section>
+  <div class="inset">
+    <Latest place={place.slug} />
+    {sets.length > 0 && <div class:list={{ after: hasPosts }}><PictureSets sets={sets} /></div>}
+  </div>
 </Page>
 
 <style>
-  header,
-  section {
-    padding-inline: var(--edge);
-  }
   header {
-    padding-block: clamp(2rem, 5vw, 4.5rem) clamp(2.5rem, 6vw, 5rem);
+    padding: clamp(2rem, 5vw, 4.5rem) var(--edge) clamp(2.5rem, 6vw, 5rem);
   }
   h1 {
     font-size: clamp(3.5rem, 15vw, 15rem);
@@ -38,8 +46,11 @@ const where = [place.name, place.country].filter(Boolean).join(', ');
     letter-spacing: -0.02em;
     margin-left: -0.04em;
   }
-  p {
+  header p {
     font-size: 1.375rem;
     margin-top: 1rem;
+  }
+  .after {
+    margin-top: clamp(4rem, 9vw, 8rem);
   }
 </style>
