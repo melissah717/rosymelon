@@ -3,11 +3,12 @@
 import Picture from './Picture.astro';
 import type { Photo } from '../lib/types';
 
-const { photos } = Astro.props as { photos: Photo[] };
+// `row` keeps them to a single row, for the home page.
+const { photos, row = false } = Astro.props as { photos: Photo[]; row?: boolean };
 ---
 
 <photo-gallery>
-  <ul>
+  <ul class:list={{ row }}>
     {
       photos.map((photo) => (
         <li style={`--shape: ${(photo.width / photo.height).toFixed(4)}`}>
@@ -15,7 +16,7 @@ const { photos } = Astro.props as { photos: Photo[] };
             <button type="button" aria-label={`Enlarge: ${photo.alt || photo.caption || 'photo'}`}>
               <Picture photo={photo} sizes="(min-width: 40rem) 50vw, 100vw" />
             </button>
-            {photo.caption && <figcaption class="quiet">{photo.caption}</figcaption>}
+            {photo.caption && !row && <figcaption class="quiet">{photo.caption}</figcaption>}
           </figure>
         </li>
       ))
@@ -77,6 +78,24 @@ const { photos } = Astro.props as { photos: Photo[] };
       flex: var(--shape) 1 calc(var(--shape) * 20rem);
       /* Stops a lone tall photo on the last row from filling the page. */
       max-width: calc(var(--shape) * 38rem);
+    }
+  }
+  /* One row, every photo the same height. On a phone it scrolls sideways. */
+  .row {
+    flex-wrap: nowrap;
+    gap: clamp(0.75rem, 1.4vw, 1.5rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .row li {
+    flex: none;
+    width: calc(var(--shape) * 13rem);
+    max-width: none;
+  }
+  @media (min-width: 40rem) {
+    .row li {
+      flex: var(--shape) 1 0;
+      width: auto;
     }
   }
   dialog {
