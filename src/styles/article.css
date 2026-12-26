@@ -1,0 +1,203 @@
+/* A post's page. The markup comes from src/lib/article.ts. */
+.article header {
+  text-align: center;
+  padding-block: clamp(1.75rem, 3.5vw, 3.5rem) clamp(1.5rem, 2.5vw, 2.5rem);
+}
+.article .label {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+}
+.article .rating {
+  font: italic 500 1.25rem/1.2 var(--display);
+  margin-top: 1.125rem;
+}
+.article h1 {
+  font-size: clamp(2.125rem, 4.2vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.04;
+  max-width: 20ch;
+  margin: 1rem auto 0;
+}
+.article .summary {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  max-width: 32rem;
+  margin: 1.25rem auto 0;
+}
+.article header .quiet {
+  font-size: 0.8125rem;
+  margin-top: 0.875rem;
+}
+.article .quiet span {
+  margin-left: 0.875rem;
+}
+.article .sponsor {
+  font-weight: 600;
+  margin-top: 0.875rem;
+}
+.article .cover.tall {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.article .cover figcaption {
+  padding-top: 0.625rem;
+}
+.article .body {
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--edge) 0;
+}
+.article .review,
+.article .tags,
+.article .disclosure {
+  max-width: calc(var(--measure) + var(--edge) * 2);
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+.article .review {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.article .tags {
+  margin-top: 2.5rem;
+}
+.article .tags ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.article .tags a {
+  display: block;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--ink);
+  text-decoration: none;
+}
+.article .tags a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.article .disclosure {
+  margin-top: 1.5rem;
+}
+@media (min-width: 60rem) {
+  .article .review,
+  .article .tags,
+  .article .disclosure {
+    /* Lines up with the text column in Prose. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 0.55fr);
+    column-gap: var(--gap);
+    max-width: none;
+  }
+  .article .review::before,
+  .article .tags::before,
+  .article .disclosure::before {
+    content: '';
+  }
+}
+
+/* The short table of practical details. */
+.facts h2 {
+  font-size: 1.375rem;
+  margin-bottom: 1rem;
+}
+.facts dl {
+  border-top: 3px solid var(--ink);
+  font: 400 1rem/1.5 var(--plain);
+}
+.facts div {
+  display: grid;
+  gap: 0 1.5rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  font-weight: 600;
+}
+.facts dd {
+  white-space: pre-line;
+}
+@media (min-width: 32rem) {
+  .facts div {
+    grid-template-columns: 10rem 1fr;
+  }
+}
+
+/* Running text: a post's body and the About page. */
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  display: grid;
+  grid-template-columns: minmax(0, var(--measure));
+  justify-content: center;
+}
+.prose > * + * {
+  margin-top: 1.4em;
+}
+.prose > h2 {
+  font-size: 1.625rem;
+  margin-top: 2.25em;
+}
+.prose > h3 {
+  font-size: 1.25rem;
+  margin-top: 2em;
+}
+.prose > h2 + *,
+.prose > h3 + * {
+  margin-top: 0.75em;
+}
+.prose > blockquote {
+  font: 400 clamp(1.875rem, 3.6vw, 3rem) / 1.2 var(--display);
+  text-wrap: balance;
+  margin-block: 1.4em;
+}
+.prose > ul,
+.prose > ol {
+  padding-left: 1.25em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose figure,
+.prose .facts {
+  margin-block: 2.75rem;
+}
+.prose figcaption {
+  font: 400 0.875rem/1.45 var(--plain);
+  color: var(--quiet);
+  margin-top: 0.75rem;
+}
+@media (min-width: 60rem) {
+  /* Text sits right of centre, which leaves a margin for the captions. */
+  .prose {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 0.55fr);
+    column-gap: var(--gap);
+  }
+  .prose > * {
+    grid-column: 2;
+  }
+  .prose > blockquote {
+    grid-column: 2 / -1;
+  }
+  .prose > figure {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: end;
+  }
+  .prose > figure img {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .prose > figure.wide img {
+    grid-column: 2 / -1;
+  }
+  .prose > figure figcaption {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    justify-self: end;
+    max-width: 15rem;
+    text-align: right;
+  }
+}

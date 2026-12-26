@@ -1,0 +1,135 @@
+// The whole of a post's page, as HTML. The site uses it when it is built, and the studio's
+// Preview tab uses the very same code in the browser, so the two cannot drift apart.
+// Its styles are in src/styles/article.css.
+import { escapeHTML, toHTML } from '@portabletext/to-html';
+import { site } from '../../site.config.mjs';
+import type { Photo, Post } from './types';
+
+const e = (value: unknown) => escapeHTML(String(value ?? ''));
+
+export const verdicts = { again: 'Would go back', once: 'Glad I went once', skip: 'Skip it' };
+
+export const monthYear = (date: string) =>
+  new Date(date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export function readingTime(body: Post['body']) {
+  const words = body
+    .flatMap((b: any) => (b._type === 'block' ? (b.children ?? []).map((c: any) => c.text) : []))
+    .join(' ')
+    .split(/\s+/).length;
+  return `${Math.max(1, Math.round(words / 220))} min read`;
+}
+
+export const hasAffiliateLinks = (body: Post['body']) =>
+  body.some((b: any) => b.markDefs?.some((m: any) => m._type === 'link' && m.affiliate));
+
+/** The small label over a headline: the post's category, if it has one. */
+export const kind = (post: Post) => post.category ?? 'Blog';
+
+function img(photo: Photo, sizes: string, first = false) {
+  const attrs = [
+    `src="${e(photo.src)}"`,
+    photo.srcset && `srcset="${e(photo.srcset)}" sizes="${e(sizes)}"`,
+    `width="${photo.width}" height="${photo.height}"`,
+    `alt="${e(photo.alt)}"`,
+    first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"',
+    photo.focus && `style="object-position: ${e(photo.focus)}"`,
+    'decoding="async"',
+  ];
+  return `<img ${attrs.filter(Boolean).join(' ')} />`;
+}
+
+interface Row {
+  label: string;
+  value?: string;
+  href?: string;
+}
+
+function facts(rows: Row[], title?: string) {
+  const shown = rows.filter((row) => row.value);
+  if (shown.length === 0) return '';
+  const list = shown
+    .map(
+      ({ label, value, href }) =>
+        `<div><dt>${e(label)}</dt><dd>${href ? `<a href="${e(href)}">${e(value)}</a>` : e(value)}</dd></div>`,
+    )
+    .join('');
+  return `<section class="facts">${title ? `<h2>${e(title)}</h2>` : ''}<dl>${list}</dl></section>`;
+}
+
+const hostname = (url?: string) => {
+  try {
+    return url ? new URL(url).hostname.replace(/^www\./, '') : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+export function bodyHtml(body: Post['body']) {
+  return toHTML(body as any, {
+    onMissingComponent: false,
+    components: {
+      types: {
+        photo: ({ value }: any) =>
+          value.photo
+            ? `<figure${value.wide ? ' class="wide"' : ''}>${img(
+                value.photo,
+                value.wide ? '(min-width: 60rem) 65vw, 100vw' : '(min-width: 42rem) 38rem, 100vw',
+              )}${value.photo.caption ? `<figcaption>${e(value.photo.caption)}</figcaption>` : ''}</figure>`
+            : '',
+        facts: ({ value }: any) => facts(value.rows ?? [], value.title),
+      },
+      marks: {
+        link: ({ children, value }: any) =>
+          `<a href="${e(value?.href)}"${value?.affiliate ? ' rel="sponsored noopener"' : ''}>${children}</a>`,
+      },
+    },
+  });
+}
+
+export function articleHtml(post: Post) {
+  const { verdict, cuisine, order, price, address, map, website } = post.restaurant ?? {};
+  const details = facts([
+    { label: 'Verdict', value: verdict && verdicts[verdict] },
+    { label: 'Kind of food', value: cuisine },
+    { label: 'What to order', value: order },
+    { label: 'Price for one', value: price },
+    { label: 'Where', value: address ?? (map && 'See it on a map'), href: map },
+    { label: 'Website', value: hostname(website), href: website },
+  ]);
+  const where = [post.place?.name, post.place?.country].filter(Boolean).join(', ');
+  const { cover } = post;
+
+  return [
+    '<header class="inset">',
+    `<p class="label"><a href="/blog/">${e(kind(post))}</a>`,
+    where && `<a href="/places/${e(post.place.slug)}/">${e(where)}</a>`,
+    '</p>',
+    `<h1>${e(post.title)}</h1>`,
+    post.summary && `<p class="summary">${e(post.summary)}</p>`,
+    post.rating && `<p class="rating">Rated ${e(post.rating)} out of 5</p>`,
+    '<p class="quiet">',
+    post.date && e(monthYear(post.date)),
+    ` <span>${e(readingTime(post.body))}</span>`,
+    post.updated && `<span>Updated ${e(monthYear(post.updated))}</span>`,
+    '</p>',
+    post.sponsor && `<p class="small sponsor">Paid partnership with ${e(post.sponsor)}.</p>`,
+    '</header>',
+    cover &&
+      `<figure class="cover inset${cover.height > cover.width ? ' tall' : ''}">${img(cover, '100vw', true)}${
+        cover.caption ? `<figcaption class="quiet">${e(cover.caption)}</figcaption>` : ''
+      }</figure>`,
+    details && `<div class="review inset">${details}</div>`,
+    `<div class="body"><div class="prose">${bodyHtml(post.body)}</div></div>`,
+    post.tags.length > 0 &&
+      `<div class="tags"><ul class="small" aria-label="Tags">${post.tags
+        .map((tag) => `<li><a href="/tags/${e(tag.slug)}/">${e(tag.name)}</a></li>`)
+        .join('')}</ul></div>`,
+    hasAffiliateLinks(post.body) &&
+      `<p class="disclosure quiet">Some links in this post are affiliate links. If you buy through one, ${e(
+        site.name,
+      )} may earn a commission at no extra cost to you.</p>`,
+  ]
+    .filter(Boolean)
+    .join('');
+}

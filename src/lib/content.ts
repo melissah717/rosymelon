@@ -1,45 +1,14 @@
 import { createClient } from '@sanity/client';
-import { createImageUrlBuilder } from '@sanity/image-url';
 import { site } from '../../site.config.mjs';
 import { sample } from './sample';
-import type { Body, Content, Photo, PictureSet, Place, Post, Tag } from './types';
+import { toBody, toPhoto } from './photo';
+
+export { hasAffiliateLinks, kind, monthYear, readingTime, verdicts } from './article';
+import type { Content, PictureSet, Place, Post, Tag } from './types';
 
 const { projectId, dataset } = site.sanity;
 
 const samples: Content = { ...sample, placeholder: true };
-
-const WIDTHS = [480, 800, 1200, 1800, 2400];
-
-function toPhoto(raw: any): Photo | undefined {
-  if (!raw?.asset || !raw.size) return undefined;
-  const image = createImageUrlBuilder({ projectId, dataset }).image(raw).auto('format').quality(80);
-
-  // The photo's shape after any crop made in the Studio.
-  const crop = raw.crop ?? { left: 0, right: 0, top: 0, bottom: 0 };
-  const width = Math.round(raw.size.width * (1 - crop.left - crop.right));
-  const height = Math.round(raw.size.height * (1 - crop.top - crop.bottom));
-  // The hotspot is measured on the full photo, so shift it to match the crop.
-  const { x = 0.5, y = 0.5 } = raw.hotspot ?? {};
-  const within = (at: number, start: number, end: number) =>
-    `${Math.round(Math.min(1, Math.max(0, (at - start) / (1 - start - end))) * 100)}%`;
-  const widths = WIDTHS.filter((w) => w < width);
-  if (width <= WIDTHS.at(-1)!) widths.push(width);
-
-  return {
-    src: image.width(Math.min(1200, width)).url(),
-    srcset: widths.map((w) => `${image.width(w).url()} ${w}w`).join(', '),
-    width,
-    height,
-    alt: raw.alt ?? '',
-    caption: raw.caption,
-    focus: `${within(x, crop.left, crop.right)} ${within(y, crop.top, crop.bottom)}`,
-  };
-}
-
-const toBody = (raw: any[] | null): Body =>
-  (raw ?? []).map((block) =>
-    block._type === 'photo' ? { ...block, photo: toPhoto(block) } : block,
-  );
 
 const PLACE = `name, "slug": slug.current, country`;
 const TAGS = `"tags": coalesce(tags[defined(@->slug.current)]->{ name, "slug": slug.current }, [])`;
@@ -128,17 +97,6 @@ export function related(posts: Post[], post: Post, count: number) {
     .slice(0, count);
 }
 
-/** The small label over a headline: the post's category, if it has one. */
-export const kind = (post: Post) => post.category ?? 'Blog';
-
-export function readingTime(body: Body) {
-  const words = body
-    .flatMap((b: any) => (b._type === 'block' ? b.children.map((c: any) => c.text) : []))
-    .join(' ')
-    .split(/\s+/).length;
-  return `${Math.max(1, Math.round(words / 220))} min read`;
-}
-
 /** Places that have something published about them, in the order they were first written about. */
 export function placesVisited({ posts, pictures }: Content): Place[] {
   const oldestFirst = [...posts, ...pictures].sort((a, b) => a.date.localeCompare(b.date));
@@ -154,10 +112,3 @@ export function tagsInUse({ posts, pictures }: Content): Array<Tag & { count: nu
   return [...tags.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-export const verdicts = { again: 'Would go back', once: 'Glad I went once', skip: 'Skip it' };
-
-export const hasAffiliateLinks = (body: Body) =>
-  body.some((b: any) => b.markDefs?.some((m: any) => m._type === 'link' && m.affiliate));
-
-export const monthYear = (date: string) =>
-  new Date(date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });

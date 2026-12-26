@@ -1,0 +1,52 @@
+---
+// Shows a post as it will look, before it is published. The studio's Preview tab loads this
+// page in a frame and hands it the draft, so no draft ever leaves the studio's own login.
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Preview" hide>
+  <article class="article" id="preview">
+    <p class="waiting inset">Open a post in the studio and choose the Preview tab to see it here.</p>
+  </article>
+</Page>
+
+<script>
+  import { articleHtml } from '../lib/article';
+  import { toBody, toPhoto } from '../lib/photo';
+  import type { Post } from '../lib/types';
+
+  const article = document.querySelector('#preview')!;
+
+  addEventListener('message', (event) => {
+    // Only the studio on this same address may send a draft.
+    if (event.origin !== location.origin || event.data?.type !== 'preview-post') return;
+    const { doc, place, tags } = event.data;
+    const post: Post = {
+      ...doc,
+      title: doc.title ?? 'Untitled',
+      slug: doc.slug?.current ?? '',
+      summary: doc.summary ?? '',
+      place: place ?? { name: '', slug: '' },
+      tags: tags ?? [],
+      cover: toPhoto(doc.cover),
+      body: toBody(doc.body),
+    };
+    const at = scrollY;
+    article.innerHTML = articleHtml(post);
+    scrollTo(0, at);
+  });
+
+  // Links would leave the preview, so they stay put.
+  document.addEventListener('click', (event) => {
+    if (parent !== window && (event.target as Element).closest('a')) event.preventDefault();
+  });
+
+  parent.postMessage({ type: 'preview-ready' }, location.origin);
+</script>
+
+<style>
+  .waiting {
+    text-align: center;
+    padding-block: var(--block);
+  }
+</style>

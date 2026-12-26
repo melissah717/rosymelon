@@ -15,31 +15,3 @@ const { title, rows = [] } = Astro.props.node;
     }
   </dl>
 </section>
-
-<style>
-  h2 {
-    font-size: 1.375rem;
-    margin-bottom: 1rem;
-  }
-  dl {
-    border-top: 3px solid var(--ink);
-    font: 400 1rem/1.5 var(--plain);
-  }
-  div {
-    display: grid;
-    gap: 0 1.5rem;
-    padding-block: 0.8rem;
-    border-bottom: 1px solid var(--line);
-  }
-  dt {
-    font-weight: 600;
-  }
-  dd {
-    white-space: pre-line;
-  }
-  @media (min-width: 32rem) {
-    div {
-      grid-template-columns: 10rem 1fr;
-    }
-  }
-</style>

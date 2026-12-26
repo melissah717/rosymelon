@@ -1,11 +1,8 @@
 ---
 import Page from '../layouts/Page.astro';
-import Picture from '../components/Picture.astro';
-import Prose from '../components/Prose.astro';
 import Cards from '../components/Cards.astro';
-import Facts from '../components/prose/Facts.astro';
-import { getContent, hasAffiliateLinks, monthYear, readingTime, related, kind, verdicts } from '../lib/content';
-import { site } from '../../site.config.mjs';
+import { getContent, related } from '../lib/content';
+import { articleHtml } from '../lib/article';
 import type { Post } from '../lib/types';
 
 export async function getStaticPaths() {
@@ -17,16 +14,6 @@ export async function getStaticPaths() {
 }
 
 const { post, more } = Astro.props as { post: Post; more: Post[] };
-const { verdict, cuisine, order, price, address, map, website } = post.restaurant ?? {};
-const facts = [
-  { label: 'Verdict', value: verdict && verdicts[verdict] },
-  { label: 'Kind of food', value: cuisine },
-  { label: 'What to order', value: order },
-  { label: 'Price for one', value: price },
-  { label: 'Where', value: address ?? (map && 'See it on a map'), href: map },
-  { label: 'Website', value: website && new URL(website).hostname.replace(/^www\./, ''), href: website },
-].filter((row) => row.value);
-const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
 ---
 
 <Page
@@ -36,46 +23,7 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
   article={{ date: post.date, updated: post.updated }}
   hide={post.seo?.hide}
 >
-  <article>
-    <header class="inset">
-      <p class="label">
-        <a href="/blog/">{kind(post)}</a>
-        <a href={`/places/${post.place.slug}/`}>{where}</a>
-      </p>
-      <h1>{post.title}</h1>
-      <p class="summary">{post.summary}</p>
-      {post.rating && <p class="rating">Rated {post.rating} out of 5</p>}
-      <p class="quiet">{monthYear(post.date)} <span>{readingTime(post.body)}</span>{post.updated && <span>Updated {monthYear(post.updated)}</span>}</p>
-      {post.sponsor && <p class="small sponsor">Paid partnership with {post.sponsor}.</p>}
-    </header>
-    {
-      post.cover && (
-        <figure class:list={['cover inset', { tall: post.cover.height > post.cover.width }]}>
-          <Picture photo={post.cover} sizes="100vw" first />
-          {post.cover.caption && <figcaption class="quiet">{post.cover.caption}</figcaption>}
-        </figure>
-      )
-    }
-    {facts.length > 0 && <div class="review inset"><Facts node={{ rows: facts }} /></div>}
-    <div class="body"><Prose body={post.body} /></div>
-    {
-      post.tags.length > 0 && (
-        <div class="tags">
-          <ul class="small" aria-label="Tags">
-            {post.tags.map((tag) => <li><a href={`/tags/${tag.slug}/`}>{tag.name}</a></li>)}
-          </ul>
-        </div>
-      )
-    }
-    {
-      hasAffiliateLinks(post.body) && (
-        <p class="disclosure quiet">
-          Some links in this post are affiliate links. If you buy through one, {site.name} may earn a
-          commission at no extra cost to you.
-        </p>
-      )
-    }
-  </article>
+  <article class="article" set:html={articleHtml(post)} />
   {
     more.length > 0 && (
       <section class="block inset">
@@ -88,102 +36,3 @@ const where = [post.place.name, post.place.country].filter(Boolean).join(', ');
     )
   }
 </Page>
-
-<style>
-  header {
-    text-align: center;
-    padding-block: clamp(1.75rem, 3.5vw, 3.5rem) clamp(1.5rem, 2.5vw, 2.5rem);
-  }
-  .label {
-    display: flex;
-    justify-content: center;
-    gap: 1.25rem;
-  }
-  .rating {
-    font: italic 500 1.25rem/1.2 var(--display);
-    margin-top: 1.125rem;
-  }
-  h1 {
-    font-size: clamp(2.125rem, 4.2vw, 3.75rem);
-    font-weight: 400;
-    line-height: 1.04;
-    max-width: 20ch;
-    margin: 1rem auto 0;
-  }
-  .summary {
-    font-size: 1.125rem;
-    line-height: 1.5;
-    max-width: 32rem;
-    margin: 1.25rem auto 0;
-  }
-  header .quiet {
-    font-size: 0.8125rem;
-    margin-top: 0.875rem;
-  }
-  .quiet span {
-    margin-left: 0.875rem;
-  }
-  .sponsor {
-    font-weight: 600;
-    margin-top: 0.875rem;
-  }
-  .cover.tall {
-    max-width: 48rem;
-    margin-inline: auto;
-  }
-  .cover figcaption {
-    padding-top: 0.625rem;
-  }
-  .body {
-    padding: clamp(2.5rem, 5vw, 4.5rem) var(--edge) 0;
-  }
-  .review,
-  .tags,
-  .disclosure {
-    max-width: calc(var(--measure) + var(--edge) * 2);
-    margin-inline: auto;
-    padding-inline: var(--edge);
-  }
-  .review {
-    margin-top: clamp(2rem, 4vw, 3.5rem);
-  }
-  .tags {
-    margin-top: 2.5rem;
-  }
-  .tags ul {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .tags a {
-    display: block;
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--ink);
-    text-decoration: none;
-  }
-  .tags a:hover {
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .disclosure {
-    margin-top: 1.5rem;
-  }
-  @media (min-width: 60rem) {
-    .review,
-    .tags,
-    .disclosure {
-      /* Lines up with the text column in Prose. */
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 0.55fr);
-      column-gap: var(--gap);
-      max-width: none;
-    }
-    .review::before,
-    .tags::before,
-    .disclosure::before {
-      content: '';
-    }
-  }
-</style>

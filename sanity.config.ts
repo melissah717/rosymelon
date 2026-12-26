@@ -2,6 +2,7 @@ import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { site } from './site.config.mjs';
 import { schemaTypes } from './studio/schema';
+import { Preview } from './studio/Preview';
 
 export default defineConfig({
   name: 'default',
@@ -15,6 +16,11 @@ export default defineConfig({
   },
   plugins: [
     structureTool({
+      // A post gets a Preview tab beside its form.
+      defaultDocumentNode: (S, { schemaType }) =>
+        schemaType === 'post'
+          ? S.document().views([S.view.form(), S.view.component(Preview).title('Preview')])
+          : S.document(),
       structure: (S) =>
         S.list()
           .title('Write')

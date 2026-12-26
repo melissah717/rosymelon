@@ -10,7 +10,7 @@ export default defineConfig({
   site: site.url,
   devToolbar: { enabled: false },
   integrations: [
-    sitemap({ filter: (page) => !page.includes('/studio') && !page.includes('/sample-') }),
+    sitemap({ filter: (page) => !page.includes('/studio') && !page.includes('/preview') && !page.includes('/sample-') }),
     // The writing room at /studio only exists once there is a Sanity project behind it.
     ...(projectId
       ? [
