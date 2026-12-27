@@ -172,17 +172,34 @@ const jsonLd = article && {
     scrollbar-width: none;
     margin-inline: var(--edge);
     background: var(--paper);
-    border-block: 1px solid var(--ink);
+    border-top: 1px solid var(--ink);
   }
   .menu a {
-    padding-block: 0.75rem 0.625rem;
+    position: relative;
+    padding-block: 0.75rem;
     text-decoration: none;
     white-space: nowrap;
-    border-bottom: 2px solid transparent;
   }
-  .menu a:hover,
-  .menu a[aria-current] {
-    border-color: var(--ink);
+  /* A thin line under each item, drawn from left to right when pointed at.
+     It stays under the page you are on. */
+  .menu a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.5rem;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .menu a:hover::after,
+  .menu a[aria-current]::after {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu a::after {
+      transition: none;
+    }
   }
   .menu a:focus-visible {
     outline-offset: -3px;
