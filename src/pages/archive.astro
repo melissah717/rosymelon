@@ -1,6 +1,5 @@
 ---
 import Page from '../layouts/Page.astro';
-import Picture from '../components/Picture.astro';
 import { getContent, label } from '../lib/content';
 import type { Post } from '../lib/types';
 
@@ -33,13 +32,13 @@ const words = (p: Post) =>
     {
       [...years].map(([year, list]) => (
         <section>
-          <h2>{year}</h2>
+          <div class="year">
+            <h2>{year}</h2>
+            <img class="peek" alt="" hidden />
+          </div>
           <ul>
             {list.map((post) => (
-              <li data-words={words(post)}>
-                <a class="thumb" href={`/${post.slug}/`} tabindex="-1" aria-hidden="true">
-                  {post.cover && <Picture photo={post.cover} sizes="5rem" />}
-                </a>
+              <li data-words={words(post)} data-src={post.cover?.src} data-srcset={post.cover?.srcset}>
                 <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
                 <p class="small">{label(post)}</p>
                 <p class="quiet">{month(post.date)}</p>
@@ -76,6 +75,27 @@ const words = (p: Post) =>
         status.textContent =
           count === 0 ? 'Nothing matches. Try a shorter word.' : `${count} ${count === 1 ? 'post' : 'posts'}`;
       };
+
+      // On a wide screen, pointing at a post shows its picture under the year.
+      const wide = matchMedia('(min-width: 60rem) and (hover: hover)');
+      const show = (item: HTMLLIElement | null) => {
+        for (const peek of this.querySelectorAll<HTMLImageElement>('.peek')) peek.hidden = true;
+        const src = wide.matches && item?.dataset.src;
+        if (!src) return;
+        const peek = item.closest('section')!.querySelector<HTMLImageElement>('.peek')!;
+        if (peek.getAttribute('src') !== src) {
+          peek.srcset = item.dataset.srcset ?? '';
+          peek.sizes = '16rem';
+          peek.src = src;
+        }
+        peek.hidden = false;
+      };
+      for (const item of items) {
+        item.addEventListener('mouseenter', () => show(item));
+        item.addEventListener('focusin', () => show(item));
+      }
+      this.addEventListener('mouseleave', () => show(null));
+      this.addEventListener('focusout', () => show(null));
 
       form.hidden = false;
       form.addEventListener('input', update);
@@ -152,27 +172,18 @@ const words = (p: Post) =>
   }
   li:not([hidden]) {
     display: grid;
-    grid-template-columns: 4rem 1fr auto;
-    gap: 0.125rem 1rem;
+    grid-template-columns: 1fr auto;
+    gap: 0.125rem var(--gap);
     align-items: baseline;
     padding-block: 0.75rem;
     border-bottom: 1px solid var(--line);
   }
-  /* The post's picture. Posts without one keep an empty box so the rows line up. */
-  .thumb {
-    grid-row: 1 / 3;
-    align-self: center;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    background: var(--wash);
-  }
-  .thumb :global(img) {
-    height: 100%;
-    object-fit: cover;
+  .peek {
+    display: none;
   }
   h3 {
     font-size: 1.25rem;
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
   }
   .small,
   .quiet {
@@ -184,18 +195,25 @@ const words = (p: Post) =>
       grid-template-columns: 1fr 4fr;
       gap: var(--gap);
     }
-    h2 {
+    .year {
       position: sticky;
       top: 4.5rem;
       align-self: start;
     }
-    li:not([hidden]) {
-      grid-template-columns: 4.5rem 2.4fr 1.2fr 6rem;
-      gap: 0 var(--gap);
-      align-items: center;
+    /* The picture of the post being pointed at. */
+    .peek:not([hidden]) {
+      display: block;
+      width: min(100%, 16rem);
+      max-height: 20rem;
+      object-fit: cover;
+      margin-top: 1rem;
+      background: var(--wash);
     }
-    .thumb {
-      grid-row: auto;
+    li:not([hidden]) {
+      grid-template-columns: 2.4fr 1.2fr 6rem;
+    }
+    li:first-child {
+      padding-top: 0.25rem;
     }
     h3 {
       grid-column: auto;
