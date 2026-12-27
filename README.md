@@ -52,7 +52,7 @@ A published post is live once the build finishes.
 - **Blog posts** are the one kind of post. For a post about a restaurant, open "Restaurant details" in the Details tab to add what to order, the price and the address.
 - **Preview**: open a post in the studio and choose the Preview tab, at the top right of the form, to see it as it will look on the site, on a desktop or a phone. It updates as you type and works before you publish.
 - **Formats**: each post picks a layout in the Writing tab: Classic, Photo essay, Split cover or Journal. The markup is in `src/lib/article.ts` and the styles are at the foot of `src/styles/article.css`; a new format is a new entry in both, plus the list in `studio/schema.ts`.
-- **Ratings** are out of 5. Pick one in the Details tab of any post that rates something.
+- **Ratings** are out of 5 with one decimal, typed in the Details tab of any post that rates something. They show as stars: 3.2 fills three stars and a fifth of the next.
 - A post has three tabs in the studio: **Writing**, **Details** (category, place, date, tags, rating, featured, sponsor) and **Search and sharing**.
 - **Links** is a page of products you recommend, for affiliate links. Add them under "Links page" in the studio, each with a photo, brand, price and kind.
 - The Photos page was removed (photos live on Instagram). The photo-set code is still there, unused, if it is ever wanted back. Drop in a whole batch at once.

@@ -228,9 +228,9 @@ const post = defineType({
       group: 'details',
       title: 'Rating, out of 5',
       type: 'number',
-      description: 'Leave empty on posts that are not rating anything.',
-      options: { list: [1, 2, 3, 4, 5], layout: 'radio', direction: 'horizontal' },
-      validation: (r) => r.integer().min(1).max(5),
+      description:
+        'Any number from 0 to 5 with one decimal, such as 3.2 or 4.5. Shown as stars: 3.2 fills three stars and a fifth of the next. Leave empty on posts that are not rating anything.',
+      validation: (r) => r.min(0).max(5).precision(1),
     }),
     defineField({
       name: 'featured',
@@ -345,14 +345,14 @@ const tag = defineType({
   title: 'Tag',
   type: 'document',
   fields: [
-    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
     defineField({
-      name: 'slug',
-      title: 'Web address',
-      type: 'slug',
-      options: { source: 'name' },
+      name: 'name',
+      type: 'string',
+      description: 'All a tag needs. Its page address is made from the name.',
       validation: (r) => r.required(),
     }),
+    // Older tags have an address typed in. It is still honoured, but no longer asked for.
+    defineField({ name: 'slug', title: 'Web address', type: 'slug', options: { source: 'name' }, hidden: true }),
   ],
 });
 

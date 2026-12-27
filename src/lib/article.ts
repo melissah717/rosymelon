@@ -90,6 +90,17 @@ export function bodyHtml(body: Post['body']) {
   });
 }
 
+/**
+ * A rating as five stars, filled as far as the number goes: 3.2 fills three stars and a fifth of the next.
+ * Screen readers hear "Rated 3.2 out of 5".
+ */
+export function stars(rating: number): string {
+  const value = Math.min(5, Math.max(0, Math.round(Number(rating) * 10) / 10));
+  if (!Number.isFinite(value)) return '';
+  const five = '<i>★</i>'.repeat(5);
+  return `<span class="stars" role="img" aria-label="Rated ${value} out of 5">${five}<span aria-hidden="true" style="width:${value * 20}%">${five}</span></span>`;
+}
+
 export function articleHtml(post: Post) {
   const { verdict, cuisine, order, price, address, map, website } = post.restaurant ?? {};
   const details = facts([
@@ -113,7 +124,7 @@ export function articleHtml(post: Post) {
     '</p>',
     `<h1>${e(post.title)}</h1>`,
     post.summary && `<p class="summary">${e(post.summary)}</p>`,
-    post.rating && `<p class="rating">Rated ${e(post.rating)} out of 5</p>`,
+    post.rating && `<p class="rating">${stars(post.rating)}</p>`,
     '<p class="quiet">',
     post.date && e(monthYear(post.date)),
     ` <span>${e(readingTime(post.body))}</span>`,

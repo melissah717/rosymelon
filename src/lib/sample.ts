@@ -139,11 +139,11 @@ const longBody: Body = [
 ];
 
 const ratings: Record<string, number> = {
-  'sample-review-one': 5,
+  'sample-review-one': 4.8,
   'sample-review-two': 4,
-  'sample-review-three': 2,
-  'sample-review-four': 4,
-  'sample-review-five': 3,
+  'sample-review-three': 2.5,
+  'sample-review-four': 3.2,
+  'sample-review-five': 3.7,
 };
 
 export const sample: Content = {

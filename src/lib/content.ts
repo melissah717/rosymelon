@@ -3,7 +3,7 @@ import { site } from '../../site.config.mjs';
 import { sample } from './sample';
 import { toBody, toPhoto } from './photo';
 
-export { hasAffiliateLinks, kind, label, monthYear, readingTime, verdicts } from './article';
+export { hasAffiliateLinks, kind, label, monthYear, readingTime, stars, verdicts } from './article';
 import type { Content, PictureSet, Place, Post, Tag } from './types';
 
 const { projectId, dataset } = site.sanity;
@@ -11,7 +11,18 @@ const { projectId, dataset } = site.sanity;
 const samples: Content = { ...sample, placeholder: true };
 
 const PLACE = `name, "slug": slug.current, country`;
-const TAGS = `"tags": coalesce(tags[defined(@->slug.current)]->{ name, "slug": slug.current }, [])`;
+const TAGS = `"tags": coalesce(tags[defined(@->name)]->{ name, "slug": slug.current }, [])`;
+
+/** A tag's page address comes from its name ("Day trips" becomes day-trips), so there is nothing to fill in. */
+const slugify = (name: string) =>
+  name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+const named = (tags: { name: string; slug?: string }[] | undefined) =>
+  (tags ?? []).map((t) => ({ name: t.name, slug: t.slug || slugify(t.name) })).filter((t) => t.slug);
 const PHOTO = `..., "size": asset->metadata.dimensions`;
 const BODY = `body[]{ ..., _type == "photo" => { ${PHOTO} } }`;
 
@@ -48,9 +59,9 @@ async function load(): Promise<Content> {
   if (raw.posts.length === 0 && raw.pictures.length === 0) return samples;
 
   return {
-    posts: raw.posts.map((p): Post => ({ ...p, place: known(p.place), cover: toPhoto(p.cover), body: toBody(p.body) })),
+    posts: raw.posts.map((p): Post => ({ ...p, tags: named(p.tags), place: known(p.place), cover: toPhoto(p.cover), body: toBody(p.body) })),
     pictures: raw.pictures
-      .map((s): PictureSet => ({ ...s, place: known(s.place), photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
+      .map((s): PictureSet => ({ ...s, tags: named(s.tags), place: known(s.place), photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
       .filter((s) => s.photos.length > 0),
     accounts: raw.accounts?.length ? raw.accounts : site.accounts,
     links: (raw.links ?? []).map((link) => ({ ...link, photo: toPhoto(link.photo) })),
