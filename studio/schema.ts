@@ -171,8 +171,8 @@ const post = defineType({
       name: 'place',
       type: 'reference',
       group: 'details',
+      description: 'Optional. Only for posts about somewhere.',
       to: [{ type: 'place' }],
-      validation: (r) => r.required(),
     }),
     defineField({
       name: 'date',
@@ -352,8 +352,8 @@ const pictures = defineType({
     defineField({
       name: 'place',
       type: 'reference',
+      description: 'Optional.',
       to: [{ type: 'place' }],
-      validation: (r) => r.required(),
     }),
     defineField({
       name: 'date',
@@ -390,7 +390,7 @@ const pictures = defineType({
   orderings: [{ name: 'date', title: 'Newest', by: [{ field: 'date', direction: 'desc' }] }],
   preview: {
     select: { title: 'title', place: 'place.name', date: 'date', media: 'photos.0' },
-    prepare: ({ title, place, date, media }) => ({ title: title ?? place, subtitle: date, media }),
+    prepare: ({ title, place, date, media }) => ({ title: title ?? place ?? 'Photos', subtitle: date, media }),
   },
 });
 

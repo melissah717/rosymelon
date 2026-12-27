@@ -26,7 +26,7 @@ import Page from '../layouts/Page.astro';
       title: doc.title ?? 'Untitled',
       slug: doc.slug?.current ?? '',
       summary: doc.summary ?? '',
-      place: place ?? { name: '', slug: '' },
+      place,
       tags: tags ?? [],
       cover: toPhoto(doc.cover),
       body: toBody(doc.body),

@@ -2,7 +2,7 @@
 // One post in a list. `feature` leads the home page, `card` sits in a grid,
 // `row` is a headline with a thumbnail for narrow lists.
 import Picture from './Picture.astro';
-import { kind, monthYear } from '../lib/content';
+import { label, monthYear } from '../lib/content';
 import type { Post } from '../lib/types';
 
 interface Props {
@@ -29,10 +29,10 @@ const sizes = {
   }
   <div class="words">
     {look === 'feature' && <p class="label kicker">Featured</p>}
-    {look !== 'row' && <p class="label">{kind(post)}, {post.place.name}</p>}
+    {look !== 'row' && <p class="label">{label(post)}</p>}
     <Heading><a href={href}>{post.title}</a></Heading>
     {look === 'feature' && <p class="summary">{post.summary}</p>}
-    <p class="quiet">{look === 'row' ? `${post.place.name}, ` : ''}{monthYear(post.date)}{post.rating && look !== 'row' && <span class="rated">Rated {post.rating} out of 5</span>}</p>
+    <p class="quiet">{look === 'row' && post.place ? `${post.place.name}, ` : ''}{monthYear(post.date)}{post.rating && look !== 'row' && <span class="rated">Rated {post.rating} out of 5</span>}</p>
     {look === 'feature' && <p><a class="more" href={href}>Read the entry</a></p>}
   </div>
 </article>

@@ -39,7 +39,8 @@ export interface Post {
   slug: string;
   date: string;
   summary: string;
-  place: Place;
+  /** Only on posts about somewhere. */
+  place?: Place;
   cover?: Photo;
   body: Body;
   tags: Tag[];
@@ -58,7 +59,7 @@ export interface Post {
 
 export interface PictureSet {
   title?: string;
-  place: Place;
+  place?: Place;
   date: string;
   photos: Photo[];
   tags: Tag[];

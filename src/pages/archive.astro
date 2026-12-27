@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { getContent, kind } from '../lib/content';
+import { getContent, label } from '../lib/content';
 import type { Post } from '../lib/types';
 
 const { posts } = await getContent();
@@ -16,7 +16,7 @@ const month = (date: string) =>
 
 // What the search box looks through.
 const words = (p: Post) =>
-  [p.title, p.summary, p.place.name, p.place.country, ...p.tags.map((t) => t.name)].join(' ').toLowerCase();
+  [p.title, p.summary, p.place?.name, p.place?.country, ...p.tags.map((t) => t.name)].join(' ').toLowerCase();
 ---
 
 <Page title="Archive" description="Every post, newest first.">
@@ -37,7 +37,7 @@ const words = (p: Post) =>
             {list.map((post) => (
               <li data-words={words(post)}>
                 <h3><a href={`/${post.slug}/`}>{post.title}</a></h3>
-                <p class="small">{kind(post)}, {post.place.name}</p>
+                <p class="small">{label(post)}</p>
                 <p class="quiet">{month(post.date)}</p>
               </li>
             ))}
@@ -70,7 +70,7 @@ const words = (p: Post) =>
         }
         for (const year of years) year.hidden = !year.querySelector('li:not([hidden])');
         status.textContent =
-          count === 0 ? 'Nothing matches. Try a place or a shorter word.' : `${count} ${count === 1 ? 'post' : 'posts'}`;
+          count === 0 ? 'Nothing matches. Try a shorter word.' : `${count} ${count === 1 ? 'post' : 'posts'}`;
       };
 
       form.hidden = false;

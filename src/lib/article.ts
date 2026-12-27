@@ -26,6 +26,9 @@ export const hasAffiliateLinks = (body: Post['body']) =>
 /** The small label over a headline: the post's category, if it has one. */
 export const kind = (post: Post) => post.category ?? 'Blog';
 
+/** The same, with the place after it when the post has one. */
+export const label = (post: Post) => [kind(post), post.place?.name].filter(Boolean).join(', ');
+
 function img(photo: Photo, sizes: string, first = false) {
   const attrs = [
     `src="${e(photo.src)}"`,
@@ -98,12 +101,13 @@ export function articleHtml(post: Post) {
     { label: 'Website', value: hostname(website), href: website },
   ]);
   const where = [post.place?.name, post.place?.country].filter(Boolean).join(', ');
+  const placeLink = post.place?.slug && where;
   const { cover } = post;
 
   return [
     '<header class="inset">',
     `<p class="label"><a href="/blog/">${e(kind(post))}</a>`,
-    where && `<a href="/places/${e(post.place.slug)}/">${e(where)}</a>`,
+    placeLink && `<a href="/places/${e(post.place!.slug)}/">${e(where)}</a>`,
     '</p>',
     `<h1>${e(post.title)}</h1>`,
     post.summary && `<p class="summary">${e(post.summary)}</p>`,

@@ -62,7 +62,7 @@ const review = (
   title: string,
   slug: string,
   date: string,
-  where: Place,
+  where: Place | undefined,
   restaurant: Post['restaurant'],
   cover?: Photo,
 ): Post => ({
@@ -207,6 +207,8 @@ export const sample: Content = {
       rating: ratings[p.slug],
       featured: p.slug === 'sample-island',
       category: p.category ?? ['Travel', 'Lifestyle', 'Guides'][i % 3],
+      // One without a place, since not every post is about somewhere.
+      place: p.slug === 'sample-packing' ? undefined : p.place,
     }))
     .sort((a, b) => b.date.localeCompare(a.date)),
   pictures: [

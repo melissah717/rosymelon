@@ -12,7 +12,7 @@ export async function getStaticPaths() {
     props: {
       place,
       hasPosts: latest(content.posts, { place: place.slug, count: 1 }).length > 0,
-      sets: content.pictures.filter((set) => set.place.slug === place.slug),
+      sets: content.pictures.filter((set) => set.place?.slug === place.slug),
     },
   }));
 }

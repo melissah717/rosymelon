@@ -3,7 +3,7 @@ import { site } from '../../site.config.mjs';
 import { sample } from './sample';
 import { toBody, toPhoto } from './photo';
 
-export { hasAffiliateLinks, kind, monthYear, readingTime, verdicts } from './article';
+export { hasAffiliateLinks, kind, label, monthYear, readingTime, verdicts } from './article';
 import type { Content, PictureSet, Place, Post, Tag } from './types';
 
 const { projectId, dataset } = site.sanity;
@@ -14,6 +14,9 @@ const PLACE = `name, "slug": slug.current, country`;
 const TAGS = `"tags": coalesce(tags[defined(@->slug.current)]->{ name, "slug": slug.current }, [])`;
 const PHOTO = `..., "size": asset->metadata.dimensions`;
 const BODY = `body[]{ ..., _type == "photo" => { ${PHOTO} } }`;
+
+/** A place counts only once it is published with a web address. */
+const known = (place: Place | null): Place | undefined => (place?.slug ? place : undefined);
 
 async function load(): Promise<Content> {
   if (!projectId) return samples;
@@ -27,13 +30,13 @@ async function load(): Promise<Content> {
   });
 
   const raw = await client.fetch<{ posts: any[]; pictures: any[]; accounts: any[] | null; links: any[] | null; about: any }>(`{
-    "posts": *[_type == "post" && defined(slug.current) && defined(place->slug.current)]
+    "posts": *[_type == "post" && defined(slug.current)]
       | order(date desc) {
         title, "slug": slug.current, date, summary, sponsor,
         restaurant, rating, featured, category, updated, seo, ${TAGS},
         place->{ ${PLACE} }, cover{ ${PHOTO} }, ${BODY}
       },
-    "pictures": *[_type == "pictures" && defined(place->slug.current)] | order(date desc) {
+    "pictures": *[_type == "pictures"] | order(date desc) {
       title, date, place->{ ${PLACE} }, ${TAGS}, "photos": photos[]{ ${PHOTO} }
     },
     "accounts": *[_id == "socials"][0].accounts[]{ name, handle, url, note },
@@ -45,9 +48,9 @@ async function load(): Promise<Content> {
   if (raw.posts.length === 0 && raw.pictures.length === 0) return samples;
 
   return {
-    posts: raw.posts.map((p): Post => ({ ...p, cover: toPhoto(p.cover), body: toBody(p.body) })),
+    posts: raw.posts.map((p): Post => ({ ...p, place: known(p.place), cover: toPhoto(p.cover), body: toBody(p.body) })),
     pictures: raw.pictures
-      .map((s): PictureSet => ({ ...s, photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
+      .map((s): PictureSet => ({ ...s, place: known(s.place), photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
       .filter((s) => s.photos.length > 0),
     accounts: raw.accounts ?? [],
     links: (raw.links ?? []).map((link) => ({ ...link, photo: toPhoto(link.photo) })),
@@ -81,7 +84,7 @@ export function latest(posts: Post[], { count = Infinity, category, tag, place, 
       (p) =>
         (!category || p.category === category) &&
         (!tag || p.tags.some((t) => t.slug === tag)) &&
-        (!place || p.place.slug === place),
+        (!place || p.place?.slug === place),
     )
     .slice(skip, skip + count);
 }
@@ -90,7 +93,7 @@ export function latest(posts: Post[], { count = Infinity, category, tag, place, 
 export function related(posts: Post[], post: Post, count: number) {
   const tags = new Set(post.tags.map((t) => t.slug));
   const score = (p: Post) =>
-    (p.place.slug === post.place.slug ? 2 : 0) + p.tags.filter((t) => tags.has(t.slug)).length;
+    (post.place && p.place?.slug === post.place.slug ? 2 : 0) + p.tags.filter((t) => tags.has(t.slug)).length;
   return posts
     .filter((p) => p !== post)
     .sort((a, b) => score(b) - score(a) || b.date.localeCompare(a.date))
@@ -100,7 +103,8 @@ export function related(posts: Post[], post: Post, count: number) {
 /** Places that have something published about them, in the order they were first written about. */
 export function placesVisited({ posts, pictures }: Content): Place[] {
   const oldestFirst = [...posts, ...pictures].sort((a, b) => a.date.localeCompare(b.date));
-  return [...new Map(oldestFirst.map(({ place }) => [place.slug, place])).values()].filter(Boolean);
+  const places = oldestFirst.flatMap(({ place }) => (place?.slug ? [place] : []));
+  return [...new Map(places.map((place) => [place.slug, place])).values()];
 }
 
 /** Tags in use, most used first. */
