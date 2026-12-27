@@ -299,6 +299,22 @@ const post = defineType({
       ],
     }),
     defineField({
+      name: 'hotel',
+      title: 'Hotel details',
+      description:
+        'Only for a post about somewhere you stayed. Whatever you fill in shows as a "Good to know" table at the bottom of the post.',
+      type: 'object',
+      group: 'details',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({ name: 'stay', title: 'The stay', type: 'text', rows: 2, description: 'Such as “three nights in late November”.' }),
+        defineField({ name: 'room', title: 'The room', type: 'text', rows: 2 }),
+        defineField({ name: 'good', title: 'The good', type: 'text', rows: 2 }),
+        defineField({ name: 'bad', title: 'The bad', type: 'text', rows: 2 }),
+        defineField({ name: 'again', title: 'Would I return?', type: 'text', rows: 2 }),
+      ],
+    }),
+    defineField({
       name: 'cover',
       title: 'Main photo',
       type: 'image',

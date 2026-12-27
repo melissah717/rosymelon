@@ -207,6 +207,16 @@ export const sample: Content = {
       ...p,
       rating: ratings[p.slug],
       featured: p.slug === 'sample-island',
+      hotel:
+        p.slug === 'sample-trains'
+          ? {
+              stay: 'How long you stayed and when.',
+              room: 'Which room you had, and what it looked out on.',
+              good: 'What you would tell a friend first.',
+              bad: 'What you would warn them about.',
+              again: 'Yes, no, or only if.',
+            }
+          : undefined,
       // One of each format, to compare.
       format: ({ 'sample-island': 'essay', 'sample-market': 'split', 'sample-packing': 'journal' } as const)[p.slug as 'sample-island'],
       category: p.category ?? ['Travel', 'Lifestyle', 'Guides'][i % 3],

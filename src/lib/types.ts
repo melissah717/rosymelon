@@ -34,6 +34,14 @@ export interface Restaurant {
   map?: string;
 }
 
+export interface Hotel {
+  stay?: string;
+  room?: string;
+  good?: string;
+  bad?: string;
+  again?: string;
+}
+
 export interface Post {
   title: string;
   slug: string;
@@ -45,6 +53,7 @@ export interface Post {
   body: Body;
   tags: Tag[];
   restaurant?: Restaurant;
+  hotel?: Hotel;
   sponsor?: string;
   /** How the post's page is laid out. Classic when not set. */
   format?: 'classic' | 'essay' | 'split' | 'journal';

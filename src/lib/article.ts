@@ -115,6 +115,17 @@ export function articleHtml(post: Post) {
   const placeLink = post.place?.slug && where;
   const { cover } = post;
 
+  const hotel = facts(
+    [
+      { label: 'The stay', value: post.hotel?.stay },
+      { label: 'The room', value: post.hotel?.room },
+      { label: 'The good', value: post.hotel?.good },
+      { label: 'The bad', value: post.hotel?.bad },
+      { label: 'Would I return?', value: post.hotel?.again },
+    ],
+    'Good to know',
+  );
+
   const format = post.format ?? 'classic';
 
   const header = [
@@ -157,6 +168,7 @@ export function articleHtml(post: Post) {
     top,
     details && `<div class="review inset">${details}</div>`,
     `<div class="body"><div class="prose">${bodyHtml(post.body)}</div></div>`,
+    hotel && `<div class="review hotel inset">${hotel}</div>`,
     post.tags.length > 0 &&
       `<div class="tags"><ul class="small" aria-label="Tags">${post.tags
         .map((tag) => `<li><a href="/tags/${e(tag.slug)}/">${e(tag.name)}</a></li>`)

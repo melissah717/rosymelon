@@ -340,3 +340,8 @@
   display: block;
   max-width: calc(32rem + var(--edge) * 2);
 }
+
+/* The hotel table closes the post, so it gets more room above than the restaurant one. */
+.article .hotel {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
