@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import TryOut from '../components/TryOut.astro';
 import { site } from '../../site.config.mjs';
 import { getContent } from '../lib/content';
 import type { Photo } from '../lib/types';
@@ -105,7 +104,6 @@ const jsonLd = article && {
         {isSample && <span>Everything here is sample text and placeholder art until the first post is published.</span>}
       </p>
     </footer>
-    {import.meta.env.DEV && <TryOut />}
   </body>
 </html>
 

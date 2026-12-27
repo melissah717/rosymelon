@@ -96,7 +96,6 @@ Leave out `count` to get all of them.
 | How a post looks in lists | `src/components/Entry.astro` |
 | Archive and its search | `src/pages/archive.astro` |
 | Section pages | `src/pages/blog.astro`, `links.astro`, `about.astro` |
-| Try-out panel (your computer only) | `src/components/TryOut.astro` |
 | Menu | `src/layouts/Page.astro` |
 | Post page | `src/pages/[slug].astro`, `src/components/Prose.astro` |
 | Fields in the editor | `studio/schema.ts` |

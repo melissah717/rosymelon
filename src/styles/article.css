@@ -80,6 +80,7 @@
   margin-top: 1.5rem;
 }
 @media (min-width: 60rem) {
+  .article .cover.tall,
   .article .review,
   .article .tags,
   .article .disclosure {
@@ -89,10 +90,16 @@
     column-gap: var(--gap);
     max-width: none;
   }
+  .article .cover.tall::before,
   .article .review::before,
   .article .tags::before,
   .article .disclosure::before {
     content: '';
+  }
+  /* An upright main photo is exactly as wide as the text; its caption sits beside it. */
+  .article .cover.tall figcaption {
+    align-self: end;
+    padding-top: 0;
   }
 }
 
@@ -206,6 +213,7 @@
 
 /* Photo essay: the main photo runs edge to edge, then photos at mixed sizes with few words. */
 .article .format-essay .cover {
+  display: block;
   padding-inline: 0;
   max-width: none;
 }
@@ -249,6 +257,7 @@
     padding: clamp(1.5rem, 3vw, 3rem) var(--edge) 0;
   }
   .article .format-split .top .cover {
+    display: block;
     order: -1;
     max-width: none;
     margin: 0;
