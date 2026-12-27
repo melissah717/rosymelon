@@ -6,6 +6,13 @@ export const site = {
   tagline: 'Lifestyle & travel',
   description: 'Lifestyle and travel, from everywhere I go.',
 
+  // The About page, one entry per paragraph.
+  // If the About page is filled in under "About page" in the studio, that is used instead.
+  about: [
+    'A collection of memories that matter to me. Rosymelon is a system of places, pleasures, and passing through. I have a crazy appreciation for the mundane, the dramatic, and everything in between.',
+    'An ongoing record of a life well lived. Written from the US and occasionally elsewhere.',
+  ],
+
   // Where else to find you. Shown on the About page and in the footer.
   // If accounts are ever added under Socials in the studio, those are used instead.
   accounts: [

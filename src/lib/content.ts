@@ -58,7 +58,8 @@ async function load(): Promise<Content> {
       title: raw.about?.title ?? 'About',
       email: raw.about?.email,
       photo: toPhoto(raw.about?.photo),
-      body: toBody(raw.about?.body),
+      // The text in site.config.mjs stands in until the About page is written in the studio.
+      body: raw.about?.body?.length ? toBody(raw.about.body) : sample.about.body,
     },
   };
 }

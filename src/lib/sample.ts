@@ -243,13 +243,6 @@ export const sample: Content = {
   ],
   about: {
     title: 'About',
-    body: [
-      text(
-        'A sample About page. Two or three short paragraphs work well: who you are, why you started writing down where you go, and what a reader will find here.',
-      ),
-      text(
-        'Later on this is also where brands will look, so it is a good home for an email address and a plain sentence about how you handle sponsored posts.',
-      ),
-    ],
+    body: site.about.map((paragraph) => text(paragraph)),
   },
 };
