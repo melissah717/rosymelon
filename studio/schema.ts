@@ -142,6 +142,24 @@ const post = defineType({
   ],
   fields: [
     defineField({
+      name: 'stage',
+      title: 'Stage',
+      type: 'string',
+      group: 'writing',
+      description: 'Only for you: it sorts the post into Ideas, Writing or Ready in the left menu. It does not publish anything.',
+      options: {
+        list: [
+          { title: 'Idea', value: 'idea' },
+          { title: 'Writing', value: 'writing' },
+          { title: 'Ready to publish', value: 'ready' },
+          { title: 'Published', value: 'published' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'writing',
+    }),
+    defineField({
       name: 'format',
       title: 'Format',
       type: 'string',
@@ -164,6 +182,7 @@ const post = defineType({
       type: 'string',
       group: 'details',
       description: 'Shown in small capitals over the headline. Leave empty and it says Blog.',
+      // The left menu's "By category" list in sanity.config.ts repeats these names.
       options: { list: ['Travel', 'Lifestyle', 'Food and drink', 'Style', 'Guides'] },
     }),
     defineField({
@@ -331,10 +350,10 @@ const post = defineType({
     { name: 'rating', title: 'Best rated', by: [{ field: 'rating', direction: 'desc' }] },
   ],
   preview: {
-    select: { title: 'title', place: 'place.name', rating: 'rating', featured: 'featured', media: 'cover' },
-    prepare: ({ title, place, rating, featured, media }) => ({
+    select: { title: 'title', category: 'category', place: 'place.name', rating: 'rating', featured: 'featured', media: 'cover' },
+    prepare: ({ title, category, place, rating, featured, media }) => ({
       title,
-      subtitle: [place, rating && `${rating}/5`, featured && 'Featured'].filter(Boolean).join(', '),
+      subtitle: [category, place, rating && `${rating}/5`, featured && 'Featured'].filter(Boolean).join(', '),
       media,
     }),
   },
