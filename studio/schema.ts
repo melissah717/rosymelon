@@ -1,3 +1,4 @@
+import { BodyInput } from './BodyInput';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 // Addresses the site already uses for its own pages.
@@ -286,7 +287,7 @@ const post = defineType({
       options: { hotspot: true },
       fields: photoFields,
     }),
-    defineField({ name: 'body', type: 'body', group: 'writing' }),
+    defineField({ name: 'body', type: 'body', group: 'writing', components: { input: BodyInput } }),
     defineField({
       name: 'sponsor',
       title: 'Sponsored by',
