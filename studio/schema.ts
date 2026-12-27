@@ -141,6 +141,23 @@ const post = defineType({
   ],
   fields: [
     defineField({
+      name: 'format',
+      title: 'Format',
+      type: 'string',
+      group: 'writing',
+      description: 'How the page is laid out. Try each one in the Preview tab.',
+      options: {
+        list: [
+          { title: 'Classic: title, one wide photo, a column of text', value: 'classic' },
+          { title: 'Photo essay: edge-to-edge main photo, photos at mixed sizes', value: 'essay' },
+          { title: 'Split cover: tall main photo beside the title', value: 'split' },
+          { title: 'Journal: no main photo on the page, a large opening line, small photos', value: 'journal' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'classic',
+    }),
+    defineField({
       name: 'category',
       title: 'Category',
       type: 'string',

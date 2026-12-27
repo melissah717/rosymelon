@@ -104,7 +104,9 @@ export function articleHtml(post: Post) {
   const placeLink = post.place?.slug && where;
   const { cover } = post;
 
-  return [
+  const format = post.format ?? 'classic';
+
+  const header = [
     '<header class="inset">',
     `<p class="label"><a href="/blog/">${e(kind(post))}</a>`,
     placeLink && `<a href="/places/${e(post.place!.slug)}/">${e(where)}</a>`,
@@ -119,10 +121,29 @@ export function articleHtml(post: Post) {
     '</p>',
     post.sponsor && `<p class="small sponsor">Paid partnership with ${e(post.sponsor)}.</p>`,
     '</header>',
-    cover &&
-      `<figure class="cover inset${cover.height > cover.width ? ' tall' : ''}">${img(cover, '100vw', true)}${
-        cover.caption ? `<figcaption class="quiet">${e(cover.caption)}</figcaption>` : ''
-      }</figure>`,
+  ]
+    .filter(Boolean)
+    .join('');
+
+  // A journal entry opens straight into the writing. Its main photo is still used in lists.
+  const figure =
+    cover && format !== 'journal'
+      ? `<figure class="cover inset${cover.height > cover.width ? ' tall' : ''}">${img(cover, '100vw', true)}${
+          cover.caption ? `<figcaption class="quiet">${e(cover.caption)}</figcaption>` : ''
+        }</figure>`
+      : '';
+
+  // Where the title and the main photo go is the main thing a format changes.
+  const top = {
+    classic: header + figure,
+    essay: figure + header,
+    split: `<div class="top">${header}${figure}</div>`,
+    journal: header,
+  }[format];
+
+  return [
+    `<div class="format-${format}">`,
+    top,
     details && `<div class="review inset">${details}</div>`,
     `<div class="body"><div class="prose">${bodyHtml(post.body)}</div></div>`,
     post.tags.length > 0 &&
@@ -133,6 +154,7 @@ export function articleHtml(post: Post) {
       `<p class="disclosure quiet">Some links in this post are affiliate links. If you buy through one, ${e(
         site.name,
       )} may earn a commission at no extra cost to you.</p>`,
+    '</div>',
   ]
     .filter(Boolean)
     .join('');

@@ -46,6 +46,8 @@ export interface Post {
   tags: Tag[];
   restaurant?: Restaurant;
   sponsor?: string;
+  /** How the post's page is laid out. Classic when not set. */
+  format?: 'classic' | 'essay' | 'split' | 'journal';
   /** Travel, Lifestyle and so on. */
   category?: string;
   /** When the post was last brought up to date. */

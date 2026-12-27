@@ -206,6 +206,8 @@ export const sample: Content = {
       ...p,
       rating: ratings[p.slug],
       featured: p.slug === 'sample-island',
+      // One of each format, to compare.
+      format: ({ 'sample-island': 'essay', 'sample-market': 'split', 'sample-packing': 'journal' } as const)[p.slug as 'sample-island'],
       category: p.category ?? ['Travel', 'Lifestyle', 'Guides'][i % 3],
       // One without a place, since not every post is about somewhere.
       place: p.slug === 'sample-packing' ? undefined : p.place,
