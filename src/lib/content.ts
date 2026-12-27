@@ -52,7 +52,7 @@ async function load(): Promise<Content> {
     pictures: raw.pictures
       .map((s): PictureSet => ({ ...s, place: known(s.place), photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
       .filter((s) => s.photos.length > 0),
-    accounts: raw.accounts ?? [],
+    accounts: raw.accounts?.length ? raw.accounts : site.accounts,
     links: (raw.links ?? []).map((link) => ({ ...link, photo: toPhoto(link.photo) })),
     about: {
       title: raw.about?.title ?? 'About',

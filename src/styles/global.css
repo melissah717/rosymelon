@@ -94,10 +94,34 @@ h3 {
   text-decoration: none;
 }
 
-:is(h1, h2, h3) a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.14em;
+/* The site's one hover effect: a thin line drawn under a link from left to right.
+   Links inside running text keep a plain underline so they are easy to spot. */
+:is(h1, h2, h3) a,
+footer li a,
+.label a,
+.more,
+.draw {
+  text-decoration: none;
+  padding-bottom: 0.1em;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 0.3s ease;
+}
+:is(h1, h2, h3) a:hover,
+footer li a:hover,
+.label a:hover,
+.more:hover,
+.draw:hover,
+a:hover > .draw {
+  background-size: 100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(h1, h2, h3) a,
+  footer li a,
+  .label a,
+  .more,
+  .draw {
+    transition: none;
+  }
 }
 
 /* The name at the top of a section, place or tag page. */

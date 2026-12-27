@@ -19,7 +19,7 @@ const { about, accounts } = await getContent();
         <ul>
           {accounts.map(({ name, handle, url, note }) => (
             <li>
-              <a href={url} rel="me"><span class="name-big">{name}</span></a>
+              <a href={url} rel="me"><span class="name-big draw">{name}</span></a>
               <p class="small">{handle}</p>
               {note && <p class="quiet">{note}</p>}
             </li>

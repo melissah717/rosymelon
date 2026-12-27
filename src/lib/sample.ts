@@ -1,6 +1,7 @@
 // Placeholder content, shown only until a Sanity project ID is added to site.config.mjs.
 // The places and dates are made up. Once Sanity is connected this file can be deleted
 // along with public/sample and the two references to it in content.ts.
+import { site } from '../../site.config.mjs';
 import type { Body, Content, Photo, Place, Post } from './types';
 
 let key = 0;
@@ -231,11 +232,7 @@ export const sample: Content = {
       photos: [art('dunes', 1000, 1250), art('stairs', 1400, 1000)],
     },
   ],
-  accounts: [
-    { name: 'Instagram', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
-    { name: 'TikTok', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
-    { name: 'YouTube', handle: '@yourname', url: 'https://example.com', note: 'What you post here' },
-  ],
+  accounts: site.accounts,
   links: [
     { title: 'Name of a bag', shop: 'Brand or shop', price: 'Price', category: 'Travel', note: 'A sample pick. One line on why you use it.', url: 'https://example.com', affiliate: true, photo: art('contour', 1000, 1250) },
     { title: 'Name of a camera', shop: 'Brand or shop', price: 'Price', category: 'Travel', note: 'A sample pick.', url: 'https://example.com', affiliate: true, photo: art('sea', 1600, 1000) },

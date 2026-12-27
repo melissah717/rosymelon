@@ -6,6 +6,14 @@ export const site = {
   tagline: 'Lifestyle & travel',
   description: 'Lifestyle and travel, from everywhere I go.',
 
+  // Where else to find you. Shown on the About page and in the footer.
+  // If accounts are ever added under Socials in the studio, those are used instead.
+  accounts: [
+    { name: 'Instagram', handle: '@rosy.melon', url: 'https://www.instagram.com/rosy.melon/', note: 'Photographs and quick moments' },
+    { name: 'TikTok', handle: '@rosy.melon', url: 'https://www.tiktok.com/@rosy.melon', note: 'Post photo guides' },
+    { name: 'YouTube', handle: '@rsymelon', url: 'https://www.youtube.com/@rsymelon', note: 'Mini travel vlogs and quick shorts' },
+  ],
+
   // How many posts the home page lists under "Latest entries", after the featured one.
   latestOnHome: 6,
 
