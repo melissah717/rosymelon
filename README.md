@@ -55,7 +55,7 @@ A published post is live once the build finishes.
 - **Ratings** are out of 5. Pick one in the Details tab of any post that rates something.
 - A post has three tabs in the studio: **Writing**, **Details** (category, place, date, tags, rating, featured, sponsor) and **Search and sharing**.
 - **Links** is a page of products you recommend, for affiliate links. Add them under "Links page" in the studio, each with a photo, brand, price and kind.
-- **Photos** are sets of photos with no story. Drop in a whole batch at once.
+- The Photos page was removed (photos live on Instagram). The photo-set code is still there, unused, if it is ever wanted back. Drop in a whole batch at once.
 - **Places** appear on the site only when something published is about them.
 - **Tags** go on posts and picture sets. Each tag gets its own page once it is used.
 - **Socials** and the **About page** each have one entry to fill in. Both show on the About page.
@@ -72,7 +72,6 @@ It runs in a fixed order, like the front page of a magazine:
 
 1. **Featured.** The newest post with "Feature on the home page" ticked. With none ticked, the newest post.
 2. **Latest entries.** The next six posts. Change `latestOnHome` in `site.config.mjs` for a different number.
-3. **From the gallery.** The four newest photos.
 
 Every post is also in the searchable Archive. To list posts anywhere else, put this in a page:
 
@@ -96,7 +95,7 @@ Leave out `count` to get all of them.
 | Home page | `src/pages/index.astro` |
 | How a post looks in lists | `src/components/Entry.astro` |
 | Archive and its search | `src/pages/archive.astro` |
-| Section pages | `src/pages/blog.astro`, `links.astro`, `photos.astro`, `about.astro` |
+| Section pages | `src/pages/blog.astro`, `links.astro`, `about.astro` |
 | Try-out panel (your computer only) | `src/components/TryOut.astro` |
 | Menu | `src/layouts/Page.astro` |
 | Post page | `src/pages/[slug].astro`, `src/components/Prose.astro` |

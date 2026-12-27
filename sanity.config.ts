@@ -12,7 +12,7 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // There is only ever one of each of these, so they are not offered under "Create".
-    templates: (all) => all.filter((t) => !['about', 'socials', 'links'].includes(t.schemaType)),
+    templates: (all) => all.filter((t) => !['about', 'socials', 'links', 'pictures'].includes(t.schemaType)),
   },
   plugins: [
     structureTool({
@@ -35,7 +35,6 @@ export default defineConfig({
                   .filter('_type == "post"')
                   .defaultOrdering([{ field: 'date', direction: 'desc' }]),
               ),
-            S.documentTypeListItem('pictures').title('Photos'),
             S.divider(),
             S.documentTypeListItem('place').title('Places'),
             S.documentTypeListItem('tag').title('Tags'),

@@ -1,19 +1,17 @@
 ---
 // The front page, in the order a magazine would run it:
-// one featured entry, the latest entries, a few photos from the gallery.
+// one featured entry, then the latest entries.
 import Page from '../layouts/Page.astro';
 import Entry from '../components/Entry.astro';
 import Cards from '../components/Cards.astro';
-import Gallery from '../components/Gallery.astro';
 import { getContent } from '../lib/content';
 import { site } from '../../site.config.mjs';
 
-const { posts, pictures } = await getContent();
+const { posts } = await getContent();
 
 // The newest post marked "Feature on the home page" leads. With none marked, the newest post does.
 const featured = posts.find((post) => post.featured) ?? posts[0];
 const entries = posts.filter((post) => post !== featured).slice(0, site.latestOnHome);
-const photos = pictures.flatMap((set) => set.photos).slice(0, 4);
 ---
 
 <Page>
@@ -27,17 +25,6 @@ const photos = pictures.flatMap((set) => set.photos).slice(0, 4);
           <a class="more" href="/blog/">All entries</a>
         </div>
         <Cards posts={entries} />
-      </section>
-    )
-  }
-  {
-    photos.length > 0 && (
-      <section class="block inset">
-        <div class="heading">
-          <h2>From the gallery</h2>
-          <a class="more" href="/photos/">All photos</a>
-        </div>
-        <Gallery photos={photos} row />
       </section>
     )
   }
