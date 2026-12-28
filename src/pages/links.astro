@@ -30,7 +30,7 @@ const paid = links.some((link) => link.affiliate);
                 <a href={url} rel={affiliate ? 'sponsored nofollow noopener' : 'noopener'}>
                   <span class="photo">{photo && <Picture photo={photo} sizes="(min-width: 64rem) 22vw, (min-width: 34rem) 30vw, 46vw" />}</span>
                   {shop && <span class="label">{shop}</span>}
-                  <span><span class="what draw">{title}</span></span>
+                  <span><span class="what firm">{title}</span></span>
                   {note && <span class="quiet">{note}</span>}
                   {price && <span class="small">{price}</span>}
                 </a>
@@ -80,7 +80,7 @@ const paid = links.some((link) => link.affiliate);
     font: 500 1.3125rem/1.15 var(--display);
   }
   li a:hover .what {
-    background-size: 100% 1px;
+    -webkit-text-stroke-width: 0.022em;
   }
   .small {
     margin-top: 0.125rem;

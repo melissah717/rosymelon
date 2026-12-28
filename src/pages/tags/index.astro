@@ -11,7 +11,7 @@ const tags = tagsInUse(await getContent());
     {
       tags.map(({ name, slug, count }) => (
         <li>
-          <a class="draw" href={`/tags/${slug}/`}>{name}</a> <span class="quiet">{count}</span>
+          <a class="firm" href={`/tags/${slug}/`}>{name}</a> <span class="quiet">{count}</span>
         </li>
       ))
     }

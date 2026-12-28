@@ -94,32 +94,42 @@ h3 {
   text-decoration: none;
 }
 
-/* The site's one hover effect: a thin line drawn under a link from left to right.
-   Links inside running text keep a plain underline so they are easy to spot. */
-:is(h1, h2, h3) a,
-footer li a,
-.label a,
-.more,
-.draw {
+/* The menu and the footer: a thin line drawn under a link from left to right.
+   (The menu's own version is in Page.astro.) */
+footer li a {
   text-decoration: none;
   padding-bottom: 0.1em;
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
   transition: background-size 0.3s ease;
 }
-:is(h1, h2, h3) a:hover,
-footer li a:hover,
-.label a:hover,
-.more:hover,
-.draw:hover,
-a:hover > .draw {
+footer li a:hover {
   background-size: 100% 1px;
 }
+
+/* Everywhere else: the words thicken slightly. A hairline stroke does it without
+   changing their width, so nothing around them shifts.
+   Links inside running text keep a plain underline so they are easy to spot. */
+:is(h1, h2, h3) a,
+.label a,
+.more,
+.firm {
+  text-decoration: none;
+  -webkit-text-stroke: 0 currentColor;
+  transition: -webkit-text-stroke-width 0.2s ease;
+}
+:is(h1, h2, h3) a:hover,
+.label a:hover,
+.more:hover,
+.firm:hover,
+a:hover > .firm {
+  -webkit-text-stroke-width: 0.022em;
+}
 @media (prefers-reduced-motion: reduce) {
-  :is(h1, h2, h3) a,
   footer li a,
+  :is(h1, h2, h3) a,
   .label a,
   .more,
-  .draw {
+  .firm {
     transition: none;
   }
 }
