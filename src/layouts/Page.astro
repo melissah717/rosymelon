@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { title, description = site.description, image, share, article, hide } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : site.name;
+const fullTitle = title ? `${title} | ${site.name}` : site.homeTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const { accounts, placeholder: isSample } = await getContent();
 const shareImage = isSample ? undefined : (share ?? image?.src);
@@ -32,7 +32,7 @@ const sections = [
   { name: 'Archive', href: '/archive/' },
 ];
 
-const jsonLd = article && {
+const jsonLd = article && !isSample && {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: title,
@@ -41,6 +41,16 @@ const jsonLd = article && {
   dateModified: article.updated ?? article.date,
   image: shareImage,
   mainEntityOfPage: canonical,
+  author: { '@type': 'Person', name: site.author, url: new URL('/about/', Astro.site).href },
+  publisher: { '@type': 'Organization', name: site.name, url: site.url },
+};
+// On the front page, tell search engines what the site is called.
+const siteLd = home && {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+  description: site.description,
 };
 ---
 
@@ -59,11 +69,15 @@ const jsonLd = article && {
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    {article && <meta property="article:published_time" content={article.date} />}
+    {article?.updated && <meta property="article:modified_time" content={article.updated} />}
     {shareImage && <meta property="og:image" content={shareImage} />}
     {share && shareImage && <meta property="og:image:width" content="1200" />}
     {share && shareImage && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
     {(isSample || hide) && <meta name="robots" content="noindex" />}
+    {siteLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(siteLd).replace(/</g, '\\u003c')} />}
     {
       jsonLd && (
         <script

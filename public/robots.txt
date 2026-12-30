@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /studio
+
+Sitemap: https://rosymelon.com/sitemap-index.xml

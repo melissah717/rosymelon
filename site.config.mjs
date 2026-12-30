@@ -4,7 +4,12 @@ export const site = {
   // The live address. Used for search engines, RSS and the sitemap.
   url: 'https://rosymelon.com',
   tagline: 'Lifestyle & travel',
-  description: 'Lifestyle and travel, from everywhere I go.',
+  // What search results show under the site's name. About 150 characters at most.
+  description: 'A lifestyle and travel blog about going places, buying things, and trying things, with honest rankings and the math behind them.',
+  // The home page's title in search results and browser tabs.
+  homeTitle: 'rosymelon | Lifestyle & travel blog',
+  // The name posts are signed with, for search engines.
+  author: 'Melon',
 
   // The About page, one entry per paragraph.
   // If the About page is filled in under "About page" in the studio, that is used instead.
