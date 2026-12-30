@@ -3,6 +3,7 @@ import Page from '../layouts/Page.astro';
 import Picture from '../components/Picture.astro';
 import Prose from '../components/Prose.astro';
 import { getContent } from '../lib/content';
+import { site } from '../../site.config.mjs';
 
 const { about, accounts } = await getContent();
 ---
@@ -12,7 +13,7 @@ const { about, accounts } = await getContent();
   {about.photo && <div class="photo"><Picture photo={about.photo} sizes="(min-width: 48rem) 48rem, 100vw" first /></div>}
   <div class="body"><Prose body={about.body} /></div>
   {
-    (accounts.length > 0 || about.email) && (
+    accounts.length > 0 && (
       <section class="elsewhere" id="socials">
         <h2 class="label">Find me elsewhere</h2>
         <p>
@@ -28,12 +29,16 @@ const { about, accounts } = await getContent();
               .{' '}
             </>
           )}
-          {about.email && (
-            <>
-              {accounts.length > 0 ? 'For everything else, ' : 'You can '}
-              <a href={`mailto:${about.email}`}>email me</a>.
-            </>
-          )}
+        </p>
+      </section>
+    )
+  }
+  {
+    about.email && (
+      <section class="elsewhere" id="hello">
+        <h2 class="label">Say hello</h2>
+        <p>
+          <a href={`mailto:${about.email}`}>{about.email}</a> {site.about.emailFor}
         </p>
       </section>
     )

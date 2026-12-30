@@ -67,7 +67,7 @@ async function load(): Promise<Content> {
     links: (raw.links ?? []).map((link) => ({ ...link, photo: toPhoto(link.photo) })),
     about: {
       title: raw.about?.title ?? 'About',
-      email: raw.about?.email,
+      email: raw.about?.email ?? site.about.email,
       photo: toPhoto(raw.about?.photo),
       // The text in site.config.mjs stands in until the About page is written in the studio.
       body: raw.about?.body?.length ? toBody(raw.about.body) : sample.about.body,

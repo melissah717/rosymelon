@@ -261,6 +261,9 @@ export const sample: Content = {
   ],
   about: {
     title: 'About',
-    body: site.about.map((paragraph) => text(paragraph)),
+    body: [
+      ...site.about.paragraphs.map((paragraph) => text(paragraph)),
+      ...site.about.list.map((item) => ({ ...text(item), listItem: 'bullet', level: 1 })),
+    ],
   },
 };

@@ -8,10 +8,22 @@ export const site = {
 
   // The About page, one entry per paragraph.
   // If the About page is filled in under "About page" in the studio, that is used instead.
-  about: [
-    'A collection of memories that matter to me. Rosymelon is a system of places, pleasures, and passing through. I have a crazy appreciation for the mundane, the dramatic, and everything in between.',
-    'An ongoing record of a life well lived. Written from the US and occasionally elsewhere.',
-  ],
+  about: {
+    paragraphs: [
+      'I’m Melon, a girl in my 30s writing from the US, around a full-time job, usually before the sun comes up.',
+      'This is a blog about going places, buying things, and trying things. I rank stuff, and I do the math. If something was a big waste of money, I’ll definitely say so.',
+      'A few things about me:',
+    ],
+    // A bulleted list under the paragraphs.
+    list: [
+      'I have a background in tech and I built this custom website myself.',
+      'Everything is shot from an iPhone.',
+      'My partner Mr. Melon has nicer looking hands than me, which are featured in the socials.',
+    ],
+    // "Say hello": the address, and the words after it.
+    email: 'contact@rosymelon.com',
+    emailFor: 'for questions, corrections, and partnerships.',
+  },
 
   // Where else to find you. Shown on the About page and in the footer.
   // If accounts are ever added under Socials in the studio, those are used instead.
