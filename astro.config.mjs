@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import sanity from '@sanity/astro';
+import { createClient } from '@sanity/client';
 import { site } from './site.config.mjs';
 
 const { projectId, dataset } = site.sanity;
@@ -10,9 +11,9 @@ const { projectId, dataset } = site.sanity;
 const changed = {};
 if (projectId) {
   try {
-    const query = encodeURIComponent('*[_type == "post" && defined(slug.current)]{ "slug": slug.current, "at": coalesce(updated, date) }');
-    const reply = await fetch(`https://${projectId}.api.sanity.io/v2026-12-01/data/query/${dataset}?query=${query}`);
-    for (const { slug, at } of (await reply.json()).result ?? []) if (at) changed[`${site.url}/${slug}/`] = at;
+    const client = createClient({ projectId, dataset, apiVersion: '2026-12-01', useCdn: false });
+    const posts = await client.fetch('*[_type == "post" && defined(slug.current)]{ "slug": slug.current, "at": coalesce(updated, date) }');
+    for (const { slug, at } of posts) if (at) changed[`${site.url}/${slug}/`] = at;
   } catch {
     // The sitemap still lists every page, only without dates.
   }
