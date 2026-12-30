@@ -324,6 +324,37 @@ const post = defineType({
     }),
     defineField({ name: 'body', type: 'body', group: 'writing', components: { input: BodyInput } }),
     defineField({
+      name: 'sources',
+      title: 'Read more',
+      description: 'Optional. Sources and further reading, listed at the end of the post under "Read more".',
+      type: 'array',
+      group: 'writing',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'source',
+          title: 'Source',
+          fields: [
+            defineField({
+              name: 'title',
+              title: 'Name',
+              type: 'string',
+              description: 'The article, book or site, such as “A history of the herring trade, Rijksmuseum”.',
+              validation: (r) => r.required(),
+            }),
+            defineField({
+              name: 'url',
+              title: 'Link',
+              type: 'url',
+              description: 'Optional. Leave empty for a book or anything not online.',
+            }),
+            defineField({ name: 'note', title: 'Note', type: 'string', description: 'Optional. A few words on what it is.' }),
+          ],
+          preview: { select: { title: 'title', subtitle: 'url' } },
+        }),
+      ],
+    }),
+    defineField({
       name: 'sponsor',
       title: 'Sponsored by',
       type: 'string',

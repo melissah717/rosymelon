@@ -126,6 +126,18 @@ export function articleHtml(post: Post) {
     'Good to know',
   );
 
+  const listed = (post.sources ?? []).filter((source) => source?.title);
+  const sources =
+    listed.length > 0 &&
+    `<section class="sources"><h2>Read more</h2><ol>${listed
+      .map(
+        ({ title, url, note }) =>
+          `<li>${url ? `<a href="${e(url)}" rel="noopener">${e(title)}</a>` : e(title)}${
+            note ? `<span class="quiet">${e(note)}</span>` : ''
+          }</li>`,
+      )
+      .join('')}</ol></section>`;
+
   const format = post.format ?? 'classic';
 
   const header = [
@@ -169,6 +181,7 @@ export function articleHtml(post: Post) {
     details && `<div class="review inset">${details}</div>`,
     `<div class="body"><div class="prose">${bodyHtml(post.body)}</div></div>`,
     hotel && `<div class="review hotel inset">${hotel}</div>`,
+    sources && `<div class="review hotel inset">${sources}</div>`,
     post.tags.length > 0 &&
       `<div class="tags"><ul class="small" aria-label="Tags">${post.tags
         .map((tag) => `<li><a href="/tags/${e(tag.slug)}/">${e(tag.name)}</a></li>`)

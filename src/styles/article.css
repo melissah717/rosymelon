@@ -345,3 +345,23 @@
 .article .hotel {
   margin-top: clamp(3rem, 6vw, 5rem);
 }
+
+/* Sources and further reading, at the end of a post. */
+.sources h2 {
+  font-size: 1.375rem;
+  margin-bottom: 1rem;
+}
+.sources ol {
+  list-style: none;
+  padding: 0;
+  border-top: 3px solid var(--ink);
+  font: 400 1rem/1.5 var(--plain);
+}
+.sources li {
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.sources .quiet {
+  display: block;
+  font-size: 0.8125rem;
+}

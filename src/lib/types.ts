@@ -54,6 +54,8 @@ export interface Post {
   tags: Tag[];
   restaurant?: Restaurant;
   hotel?: Hotel;
+  /** Sources and further reading, listed at the end. */
+  sources?: { title: string; url?: string; note?: string }[];
   sponsor?: string;
   /** How the post's page is laid out. Classic when not set. */
   format?: 'classic' | 'essay' | 'split' | 'journal';

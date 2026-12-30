@@ -217,6 +217,14 @@ export const sample: Content = {
               again: 'Yes, no, or only if.',
             }
           : undefined,
+      sources:
+        p.slug === 'sample-trains' || p.slug === 'sample-island'
+          ? [
+              { title: 'Name of an article you drew on', url: 'https://example.com', note: 'Where it was published' },
+              { title: 'Name of a book', note: 'Author, year' },
+              { title: 'An official site with opening hours', url: 'https://example.com' },
+            ]
+          : undefined,
       // One of each format, to compare.
       format: ({ 'sample-island': 'essay', 'sample-market': 'split', 'sample-packing': 'journal' } as const)[p.slug as 'sample-island'],
       category: p.category ?? ['Travel', 'Lifestyle', 'Guides'][i % 3],

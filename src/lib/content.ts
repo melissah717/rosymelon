@@ -44,7 +44,7 @@ async function load(): Promise<Content> {
     "posts": *[_type == "post" && defined(slug.current)]
       | order(date desc) {
         title, "slug": slug.current, date, summary, sponsor,
-        restaurant, hotel, rating, featured, format, category, updated, seo, ${TAGS},
+        restaurant, hotel, sources, rating, featured, format, category, updated, seo, ${TAGS},
         place->{ ${PLACE} }, cover{ ${PHOTO} }, ${BODY}
       },
     "pictures": *[_type == "pictures"] | order(date desc) {
