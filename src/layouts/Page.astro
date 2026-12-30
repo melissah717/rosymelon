@@ -8,16 +8,18 @@ interface Props {
   title?: string;
   description?: string;
   image?: Photo;
+  /** A ready-made landscape picture for link previews. Used ahead of `image`. */
+  share?: string;
   article?: { date: string; updated?: string };
   /** Keeps this one page out of search engines. */
   hide?: boolean;
 }
 
-const { title, description = site.description, image, article, hide } = Astro.props;
+const { title, description = site.description, image, share, article, hide } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const { accounts, placeholder: isSample } = await getContent();
-const shareImage = image && !isSample ? image.src : undefined;
+const shareImage = isSample ? undefined : (share ?? image?.src);
 
 // The home page is the front page: there the name is the headline.
 const home = Astro.url.pathname === '/';
@@ -58,6 +60,8 @@ const jsonLd = article && {
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:url" content={canonical} />
     {shareImage && <meta property="og:image" content={shareImage} />}
+    {share && shareImage && <meta property="og:image:width" content="1200" />}
+    {share && shareImage && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
     {(isSample || hide) && <meta name="robots" content="noindex" />}
     {

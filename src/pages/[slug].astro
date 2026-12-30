@@ -20,6 +20,7 @@ const { post, more } = Astro.props as { post: Post; more: Post[] };
   title={post.seo?.title ?? post.title}
   description={post.seo?.description ?? post.summary}
   image={post.cover}
+  share={post.share}
   article={{ date: post.date, updated: post.updated }}
   hide={post.seo?.hide}
 >

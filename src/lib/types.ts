@@ -64,6 +64,8 @@ export interface Post {
   /** When the post was last brought up to date. */
   updated?: string;
   seo?: { title?: string; description?: string; hide?: boolean };
+  /** Address of the picture for link previews. */
+  share?: string;
   /** Out of 5. */
   rating?: number;
   /** Leads the home page. */

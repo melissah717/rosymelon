@@ -384,6 +384,14 @@ const post = defineType({
           validation: (r) => r.max(160).warning('Search engines cut descriptions at about 160 characters.'),
         }),
         defineField({
+          name: 'image',
+          title: 'Share picture',
+          type: 'image',
+          description:
+            'The picture shown when the link is shared in a message or on social media. Use a landscape one, about 1200 by 630. Left empty, the main photo is used, cut to that shape.',
+          options: { hotspot: true },
+        }),
+        defineField({
           name: 'hide',
           title: 'Keep this post out of search engines',
           type: 'boolean',

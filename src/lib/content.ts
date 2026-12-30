@@ -1,7 +1,7 @@
 import { createClient } from '@sanity/client';
 import { site } from '../../site.config.mjs';
 import { sample } from './sample';
-import { toBody, toPhoto } from './photo';
+import { shareUrl, toBody, toPhoto } from './photo';
 
 export { hasAffiliateLinks, kind, label, monthYear, readingTime, stars, verdicts } from './article';
 import type { Content, PictureSet, Place, Post, Tag } from './types';
@@ -59,7 +59,7 @@ async function load(): Promise<Content> {
   if (raw.posts.length === 0 && raw.pictures.length === 0) return samples;
 
   return {
-    posts: raw.posts.map((p): Post => ({ ...p, tags: named(p.tags), place: known(p.place), cover: toPhoto(p.cover), body: toBody(p.body) })),
+    posts: raw.posts.map((p): Post => ({ ...p, tags: named(p.tags), place: known(p.place), cover: toPhoto(p.cover), share: shareUrl(p.seo?.image ?? p.cover), body: toBody(p.body) })),
     pictures: raw.pictures
       .map((s): PictureSet => ({ ...s, tags: named(s.tags), place: known(s.place), photos: (s.photos ?? []).map(toPhoto).filter(Boolean) }))
       .filter((s) => s.photos.length > 0),

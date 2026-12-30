@@ -39,6 +39,12 @@ export function toPhoto(raw: any): Photo | undefined {
   };
 }
 
+/** The picture for link previews: landscape, 1200 by 630, cut around the photo's focus point. */
+export function shareUrl(raw: any): string | undefined {
+  if (!raw?.asset) return undefined;
+  return createImageUrlBuilder({ projectId, dataset }).image(raw).width(1200).height(630).fit('crop').format('jpg').quality(82).url();
+}
+
 export const toBody = (raw: any[] | null | undefined): Body =>
   (raw ?? []).map((block) =>
     block._type === 'photo' ? { ...block, photo: toPhoto(block) } : block,
