@@ -147,7 +147,7 @@ a:hover > .firm {
 
 /* The small capitals over a headline: what kind of entry it is and where. */
 .label {
-  font: 500 0.625rem/1.4 var(--plain);
+  font: 500 0.75rem/1.4 var(--plain);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }

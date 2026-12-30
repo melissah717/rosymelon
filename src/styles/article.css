@@ -339,7 +339,7 @@
   color: var(--quiet);
 }
 .sources h2 {
-  font: 500 0.625rem/1.4 var(--plain);
+  font: 500 0.6875rem/1.4 var(--plain);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 0.75rem;
