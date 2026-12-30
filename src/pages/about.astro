@@ -11,20 +11,30 @@ const { about, accounts } = await getContent();
   <h1 class="title">{about.title}</h1>
   {about.photo && <div class="photo"><Picture photo={about.photo} sizes="(min-width: 48rem) 48rem, 100vw" first /></div>}
   <div class="body"><Prose body={about.body} /></div>
-  {about.email && <p class="write">Write to me at <a href={`mailto:${about.email}`}>{about.email}</a></p>}
   {
-    accounts.length > 0 && (
-      <section class="block inset" id="socials">
-        <div class="heading"><h2>Find me elsewhere</h2></div>
-        <ul>
-          {accounts.map(({ name, handle, url, note }) => (
-            <li>
-              <a href={url} rel="me"><span class="name-big firm">{name}</span></a>
-              <p class="small">{handle}</p>
-              {note && <p class="quiet">{note}</p>}
-            </li>
-          ))}
-        </ul>
+    (accounts.length > 0 || about.email) && (
+      <section class="elsewhere" id="socials">
+        <h2 class="label">Find me elsewhere</h2>
+        <p>
+          {accounts.length > 0 && (
+            <>
+              I post{' '}
+              {accounts.map(({ name, url, note, posts }, i) => (
+                <>
+                  {i > 0 && (i === accounts.length - 1 ? `${accounts.length > 2 ? ',' : ''} and ` : ', ')}
+                  {posts ?? note?.toLowerCase()} on <a href={url} rel="me">{name}</a>
+                </>
+              ))}
+              .{' '}
+            </>
+          )}
+          {about.email && (
+            <>
+              {accounts.length > 0 ? 'For everything else, ' : 'You can '}
+              <a href={`mailto:${about.email}`}>email me</a>.
+            </>
+          )}
+        </p>
       </section>
     )
   }
@@ -38,27 +48,18 @@ const { about, accounts } = await getContent();
   .body {
     padding-inline: var(--edge);
   }
-  .write {
+  /* One sentence, in the same column as the text above it. */
+  .elsewhere {
     max-width: calc(var(--measure) + var(--edge) * 2);
-    margin: 2rem auto 0;
+    margin: clamp(3rem, 6vw, 5rem) auto 0;
     padding-inline: var(--edge);
   }
-  ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: 1.5rem var(--gap);
+  .elsewhere .label {
+    color: var(--quiet);
+    margin-bottom: 0.875rem;
   }
-  li a {
-    text-decoration: none;
-  }
-  .name-big {
-    font-size: clamp(1.625rem, 2.6vw, 2.25rem);
-    line-height: 1.15;
-  }
-  .small {
-    font-size: 1rem;
-    font-weight: 600;
+  .elsewhere p {
+    font: 400 clamp(1.25rem, 2vw, 1.5rem) / 1.45 var(--text);
+    text-wrap: pretty;
   }
 </style>

@@ -15,10 +15,11 @@ export const site = {
 
   // Where else to find you. Shown on the About page and in the footer.
   // If accounts are ever added under Socials in the studio, those are used instead.
+  // `posts` is what goes in the About page's sentence: "I post <posts> on <name>".
   accounts: [
-    { name: 'Instagram', handle: '@rosy.melon', url: 'https://www.instagram.com/rosy.melon/', note: 'Photographs and quick moments' },
-    { name: 'TikTok', handle: '@rosy.melon', url: 'https://www.tiktok.com/@rosy.melon', note: 'Post photo guides' },
-    { name: 'YouTube', handle: '@rsymelon', url: 'https://www.youtube.com/@rsymelon', note: 'Mini travel vlogs and quick shorts' },
+    { name: 'Instagram', handle: '@rosy.melon', url: 'https://www.instagram.com/rosy.melon/', note: 'Photographs and quick moments', posts: 'photos' },
+    { name: 'TikTok', handle: '@rosy.melon', url: 'https://www.tiktok.com/@rosy.melon', note: 'Post photo guides', posts: 'save-able photo guides' },
+    { name: 'YouTube', handle: '@rsymelon', url: 'https://www.youtube.com/@rsymelon', note: 'Mini travel vlogs and quick shorts', posts: 'short travel vlogs' },
   ],
 
   // How many posts the home page lists under "Latest entries", after the featured one.

@@ -83,6 +83,8 @@ export interface Account {
   url: string;
   handle?: string;
   note?: string;
+  /** What you post there, for the sentence on the About page. */
+  posts?: string;
 }
 
 export interface LinkItem {
