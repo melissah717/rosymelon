@@ -107,7 +107,7 @@ const longBody: Body = [
     'Then slow down. Say what the light was doing, what the room smelled of, what someone said to you across a counter. One exact detail does more than a paragraph of adjectives, and it is the part nobody else can write, because nobody else was standing where you were.',
   ),
   photo(
-    art('sea', 1600, 1000, 'Captions sit beside a wide photo on a big screen, and under it on a phone.'),
+    art('sea', 1600, 1000, 'A caption sits under its photo, in small grey type.'),
     true,
   ),
   text('Give each stretch of the trip a heading', 'h2'),
