@@ -507,6 +507,7 @@ const socials = defineType({
       ],
     }),
   ],
+  preview: { prepare: () => ({ title: 'Socials' }) },
 });
 
 const links = defineType({
@@ -561,6 +562,7 @@ const links = defineType({
       ],
     }),
   ],
+  preview: { prepare: () => ({ title: 'Links page' }) },
 });
 
 const about = defineType({
@@ -568,9 +570,25 @@ const about = defineType({
   title: 'About page',
   type: 'document',
   fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'photo', type: 'image', options: { hotspot: true }, fields: photoFields }),
-    defineField({ name: 'body', type: 'body' }),
+    defineField({
+      name: 'title',
+      title: 'Heading',
+      type: 'string',
+      description: 'Optional. The page says "About" when this is empty.',
+    }),
+    defineField({
+      name: 'photo',
+      type: 'image',
+      description: 'Optional. Sits between the heading and the text.',
+      options: { hotspot: true },
+      fields: photoFields,
+    }),
+    defineField({
+      name: 'body',
+      title: 'Text',
+      description: 'Optional. Leave it empty to keep the text the site already has.',
+      type: 'body',
+    }),
     defineField({
       name: 'email',
       title: 'Contact email',
@@ -579,6 +597,7 @@ const about = defineType({
       validation: (r) => r.email(),
     }),
   ],
+  preview: { prepare: () => ({ title: 'About page' }) },
 });
 
 export const schemaTypes = [post, pictures, place, tag, socials, links, about, body];
