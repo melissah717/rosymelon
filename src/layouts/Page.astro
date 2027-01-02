@@ -1,5 +1,4 @@
 ---
-import NameScene from '../components/NameScene.astro';
 import '../styles/global.css';
 import { site } from '../../site.config.mjs';
 import { getContent } from '../lib/content';
@@ -92,18 +91,7 @@ const siteLd = home && {
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class:list={{ front: home }}>
-      <Name class="name">
-        <a href="/">
-          {home ? (
-            <>
-              <span class="sr">{site.name}</span>
-              <NameScene name={site.name.toUpperCase()} />
-            </>
-          ) : (
-            site.name
-          )}
-        </a>
-      </Name>
+      <Name class="name"><a href="/">{site.name}</a></Name>
       {home && <p class="tagline">{site.tagline}</p>}
     </header>
     <nav class="menu" aria-label="Main">
@@ -157,18 +145,6 @@ const siteLd = home && {
   }
   .name a {
     text-decoration: none;
-  }
-  .name a:has(svg) {
-    display: block;
-  }
-  /* Read aloud, not shown: the picture of the name stands in for it. */
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .tagline {
     font: 500 0.625rem/1.4 var(--plain);
